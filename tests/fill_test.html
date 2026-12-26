@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body>
+<form id="f"><label for="n">Full name</label><input id="n" name="fullname">
+<input placeholder="Email address" name="email"><textarea aria-label="Why this program"></textarea>
+<label>Password <input type="password" name="pw"></label><input type="submit" value="Apply now" id="submit"></form>
+<pre id="out"></pre>
+<script>
+var submitted=false;document.getElementById('f').addEventListener('submit',function(e){submitted=true;e.preventDefault()});
+fetch('../ui/browser_fill.js').then(r=>r.text()).catch(()=>null);
+</script>

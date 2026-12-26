@@ -1,0 +1,256 @@
+{
+ "uz-small": [
+  {
+   "id": "1",
+   "expected": "open_app",
+   "heard": "telegramni och",
+   "action": "open_app",
+   "ms": 773
+  },
+  {
+   "id": "2",
+   "expected": "open_app",
+   "heard": "safarini ochib ber",
+   "action": "open_app",
+   "ms": 501
+  },
+  {
+   "id": "3",
+   "expected": "open_app",
+   "heard": "notiyon ilovasini och",
+   "action": "open_app",
+   "ms": 534
+  },
+  {
+   "id": "4",
+   "expected": "open_app",
+   "heard": "chiroq meni och",
+   "action": "brain",
+   "ms": 536
+  },
+  {
+   "id": "5",
+   "expected": "open_url",
+   "heard": "yotib er tomni och",
+   "action": "brain",
+   "ms": 514
+  },
+  {
+   "id": "6",
+   "expected": "open_url",
+   "heard": "gichib tom saytini och",
+   "action": "brain",
+   "ms": 513
+  },
+  {
+   "id": "7",
+   "expected": "search_web",
+   "heard": "qidir eng yaxshi telefon",
+   "action": "search_web",
+   "ms": 512
+  },
+  {
+   "id": "8",
+   "expected": "search_web",
+   "heard": "internetdan ob havoni qidir",
+   "action": "search_web",
+   "ms": 519
+  },
+  {
+   "id": "9",
+   "expected": "set_volume",
+   "heard": "ovozni koʻtar",
+   "action": "set_volume",
+   "ms": 536
+  },
+  {
+   "id": "10",
+   "expected": "set_volume",
+   "heard": "ovozni pasaytir",
+   "action": "set_volume",
+   "ms": 537
+  },
+  {
+   "id": "11",
+   "expected": "set_volume",
+   "heard": "ovozni ochir",
+   "action": "set_volume",
+   "ms": 510
+  },
+  {
+   "id": "12",
+   "expected": "set_volume",
+   "heard": "ovozni qirqga qoʻy",
+   "action": "set_volume",
+   "ms": 531
+  },
+  {
+   "id": "13",
+   "expected": "key",
+   "heard": "skrinshot ol",
+   "action": "key",
+   "ms": 500
+  },
+  {
+   "id": "14",
+   "expected": "key",
+   "heard": "mushqa ol",
+   "action": "brain",
+   "ms": 499
+  },
+  {
+   "id": "15",
+   "expected": "key",
+   "heard": "joylashtir",
+   "action": "key",
+   "ms": 517
+  },
+  {
+   "id": "16",
+   "expected": "key",
+   "heard": "bekor qil",
+   "action": "key",
+   "ms": 517
+  },
+  {
+   "id": "17",
+   "expected": "key",
+   "heard": "saqlab qoʻy",
+   "action": "key",
+   "ms": 524
+  },
+  {
+   "id": "18",
+   "expected": "key",
+   "heard": "yangi varaq och",
+   "action": "key",
+   "ms": 505
+  },
+  {
+   "id": "19",
+   "expected": "key",
+   "heard": "varaqni yop",
+   "action": "key",
+   "ms": 505
+  },
+  {
+   "id": "20",
+   "expected": "scroll",
+   "heard": "pastga sur",
+   "action": "scroll",
+   "ms": 495
+  },
+  {
+   "id": "21",
+   "expected": "scroll",
+   "heard": "yuqoriga sur",
+   "action": "scroll",
+   "ms": 516
+  },
+  {
+   "id": "22",
+   "expected": "add_item",
+   "heard": "vazifa qosh matematika uyishi",
+   "action": "add_item",
+   "ms": 542
+  },
+  {
+   "id": "23",
+   "expected": "add_item",
+   "heard": "ertaga vazifa qosh kitob oqish",
+   "action": "add_item",
+   "ms": 545
+  },
+  {
+   "id": "24",
+   "expected": "add_item",
+   "heard": "bugun vazifa qosh dars tayyorlash",
+   "action": "add_item",
+   "ms": 529
+  },
+  {
+   "id": "25",
+   "expected": "complete",
+   "heard": "matematika bajarildi",
+   "action": "complete",
+   "ms": 512
+  },
+  {
+   "id": "26",
+   "expected": "answer",
+   "heard": "nima qilishim kerak",
+   "action": "answer",
+   "ms": 513
+  },
+  {
+   "id": "27",
+   "expected": "answer",
+   "heard": "soat nechi",
+   "action": "answer",
+   "ms": 515
+  },
+  {
+   "id": "28",
+   "expected": "media",
+   "heard": "musiqani toʻxtat",
+   "action": "media",
+   "ms": 896
+  },
+  {
+   "id": "29",
+   "expected": "look_screen",
+   "heard": "ekranni oqi",
+   "action": "look_screen",
+   "ms": 734
+  },
+  {
+   "id": "30",
+   "expected": "remind",
+   "heard": "oʻn daqiqadan keyin choy ichishni eslat",
+   "action": "brain",
+   "ms": 552
+  },
+  {
+   "id": "31",
+   "expected": "open_app",
+   "heard": "atkiruv isrfari",
+   "action": "brain",
+   "ms": 674
+  },
+  {
+   "id": "35",
+   "expected": "key",
+   "heard": "skrinshotchil",
+   "action": "key",
+   "ms": 989
+  },
+  {
+   "id": "36",
+   "expected": "key",
+   "heard": "sehra nefeinli",
+   "action": "brain",
+   "ms": 515
+  },
+  {
+   "id": "41",
+   "expected": "add_item",
+   "heard": "dabaf mirzifaiki topayish",
+   "action": "brain",
+   "ms": 586
+  },
+  {
+   "id": "42",
+   "expected": "add_item",
+   "heard": "zada chio ashfizika",
+   "action": "brain",
+   "ms": 945
+  },
+  {
+   "id": "43",
+   "expected": "complete",
+   "heard": "matematika kotibi",
+   "action": "brain",
+   "ms": 588
+  }
+ ]
+}

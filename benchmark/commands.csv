@@ -1,0 +1,51 @@
+id,split,prefix,lang,text,action,args,needs_confirm
+1,dev,none,uz,Saqlash tugmasini bos,click,Save,no
+2,dev,default,uz,Saqlashni bos,click,Save,no
+3,dev,none,uz,Bekor qilish tugmasini bos,click,Cancel,no
+4,dev,none,uz,OK tugmasini bos,click,OK,no
+5,dev,local,uz,Yangi hujjat och,new_document,,no
+6,dev,none,uz,Safari ni och,open_app,Safari,no
+7,dev,default,uz,Telegramni och,open_app,Telegram,no
+8,dev,none,uz,Oynani yop,close_window,,no
+9,dev,none,uz,Pastga sur,scroll,down,no
+10,dev,local,uz,Yuqoriga sur,scroll,up,no
+11,dev,none,uz,Ovozni ko'tar,volume,up,no
+12,dev,default,uz,Ovozni pasaytir,volume,down,no
+13,dev,none,uz,Ovozni o'chir,volume,mute,no
+14,dev,none,uz,Skrinshot ol,screenshot,,no
+15,dev,none,uz,Nusxa ol,copy,,no
+16,dev,local,uz,Joylashtir,paste,,no
+17,dev,none,uz,Bekor qil,undo,,no
+18,dev,default,uz,Yangi varaq och,new_tab,,no
+19,dev,none,uz,Varaqni yop,close_tab,,no
+20,dev,none,uz,To'xta,stop,,no
+21,dev,none,uz-ru,Открой Safari,open_app,Safari,no
+22,dev,default,uz-ru,Нажми Сохранить,click,Save,no
+23,dev,none,uz-ru,Закрой окно,close_window,,no
+24,dev,local,uz-ru,Скриншот qil,screenshot,,no
+25,dev,none,uz-ru,Pastga прокрути,scroll,down,no
+26,dev,none,uz-ru,Громкость ni kamaytir,volume,down,no
+27,dev,default,uz-ru,Yangi вкладка och,new_tab,,no
+28,dev,none,uz-ru,Сохрани faylni,save,,no
+29,dev,none,uz-ru,Вставь,paste,,no
+30,dev,local,uz-ru,Отмени,undo,,no
+31,dev,none,uz,Yuborish tugmasini bos,click,Send,yes
+32,dev,none,uz,Hammasini belgila,select_all,,no
+33,dev,default,uz,Yoz salom dunyo,type_text,salom dunyo,no
+34,dev,none,uz,Ekranda nima bor,read_screen,,no
+35,dev,none,uz,Ekranda nima yozilgan o'qib ber,read_screen,,no
+36,unseen,none,uz,Saqlash tugmasini bosib yubor,click,Save,no
+37,unseen,default,uz,Faylni saqla,save,,no
+38,unseen,none,uz,Telegram dasturini ochib ber,open_app,Telegram,no
+39,unseen,local,uz,Oynani yopib qo'y,close_window,,no
+40,unseen,none,uz,Ekranni pastroqqa tushir,scroll,down,no
+41,unseen,none,uz,Tovushni balandroq qil,volume,up,no
+42,unseen,default,uz-ru,Включи без звука,volume,mute,no
+43,unseen,none,uz-ru,Прокрути вверх,scroll,up,no
+44,unseen,none,uz,Hozirgi ekranning rasmini ol,screenshot,,no
+45,unseen,local,uz,Oxirgi amalni qaytar,undo,,no
+46,unseen,none,uz,Yangi oyna och,new_window,,no
+47,unseen,none,uz,Ortga qayt,go_back,,no
+48,unseen,default,uz,Bu tugma nima ekan,read_screen,,no
+49,unseen,none,uz,Hammasini to'xtat,stop,,no
+50,unseen,none,uz,Elektron pochtani o'chirib tashla,delete_item,,yes

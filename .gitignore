@@ -1,0 +1,21 @@
+# private / local only - never commit
+config/local.config.json
+recordings/
+logs/
+models/
+*.wav
+*.m4a
+*.log
+.env
+*.session
+.venv/
+.DS_Store
+.DS_Store
+app/build/
+*.gguf
+*.bin
+*.onnx
+__pycache__/
+dist/
+vendor/
+.signing/

@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><title>Jiyan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#020504;--g:#6ee7a8;--g2:#2f9e6b;--line:rgba(110,231,168,.22);--tx:#eaf7ef;--mut:#a7c2b4;--warn:#ffc15e;--bad:#ff7a8a;--blue:#6fd3ff;--fs:clamp(13px,1.5vh,16px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font:var(--fs)/1.45 -apple-system,"SF Pro Text",Inter,sans-serif}
+html.island,html.island body,body.island{background:transparent!important}
+button{font:inherit;color:inherit;cursor:pointer}
+#bg{position:fixed;inset:0;width:100%;height:100%}
+.app{position:relative;height:100vh;display:grid;grid-template-columns:1fr minmax(320px,640px) 1fr;grid-template-rows:auto 1fr auto;padding:2.2vh 2vw 2.6vh;gap:1.4vh 2vw}
+.app.nowidgets{grid-template-columns:1fr}
+.app.nowidgets .side{display:none}
+.app.nowidgets .mid{grid-column:1;width:min(760px,100%);margin:0 auto}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:rgba(4,12,8,.6);border-radius:999px;padding:6px 12px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}
+.dot.off{background:#6b7d74;box-shadow:none}
+.dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+.spacer{flex:1}
+.ib{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(4,12,8,.6);color:var(--mut);font-size:15px}
+.ib:hover{color:#fff;border-color:var(--g)}
+.side{display:flex;flex-direction:column;gap:1.6vh;min-height:0;grid-row:2}
+.card{border:1px solid var(--line);border-radius:14px;padding:1.4vh 1vw;background:rgba(4,12,8,.6);backdrop-filter:blur(10px)}
+.card h2{font-size:.92em;font-weight:600;color:var(--g);margin-bottom:.9vh}
+.task{display:flex;gap:.7em;align-items:center;padding:.45vh 0;cursor:pointer}.task i{width:1em;height:1em;border:1.5px solid var(--mut);border-radius:50%;flex:none}
+.task.done{opacity:.45;text-decoration:line-through}.task.done i{background:var(--g);border-color:var(--g)}
+.dl{display:grid;grid-template-columns:4.4em 1fr;padding:.4vh 0}.dl b{color:var(--g)}
+.kv{display:flex;justify-content:space-between;padding:.3vh 0;color:var(--mut)}.kv b{color:var(--tx);font-weight:500}
+.mid{grid-row:2;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;gap:1vh}
+.brand{letter-spacing:.5em;margin-right:-.5em;font-weight:300;font-size:4.6vh;color:#f0fff6;text-shadow:0 0 28px rgba(110,231,168,.35)}
+#orb{flex:1;min-height:0;width:100%;display:block}
+#stateLabel{font-size:1.05em;letter-spacing:.06em;color:var(--mut);height:1.6em}
+#chat{width:100%;display:flex;flex-direction:column;gap:.7vh;max-height:16vh;overflow:hidden;justify-content:flex-end}
+.m{padding:.8vh 1em;border-radius:12px;max-width:92%;background:rgba(110,231,168,.1);border:1px solid var(--line)}
+.m.u{align-self:flex-end;background:transparent;color:var(--mut)}
+.bottom{grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:center}
+.bar{flex:0 1 640px;display:flex;align-items:center;gap:.8em;border:1px solid rgba(110,231,168,.4);border-radius:999px;padding:1.1vh 1.2vw;background:rgba(3,10,6,.78);box-shadow:0 0 26px rgba(110,231,168,.12)}
+.bar input{flex:1;background:none;border:0;outline:0;color:var(--tx);font:inherit;font-size:1.1em}
+.bar input::placeholder{color:var(--mut)}
+.mic{width:2.6vh;height:2.6vh;border-radius:50%;background:var(--g);box-shadow:0 0 14px var(--g);border:0}
+.mic.off{background:#6b7d74;box-shadow:none}
+#stopBtn{border:1px solid rgba(255,122,138,.55);color:var(--bad);background:rgba(30,6,10,.6);border-radius:999px;padding:1.1vh 1.2vw;font-weight:600}
+#stopBtn:hover{background:rgba(255,122,138,.18)}
+.hint{color:var(--mut);font-size:.85em}
+/* confirmation card: only a real click or key press confirms */
+#confirm{display:none;position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);width:min(560px,92vw);background:rgba(8,14,10,.97);border:1px solid var(--warn);border-radius:16px;padding:16px 18px;box-shadow:0 0 40px rgba(255,193,94,.25);z-index:20}
+#confirm h3{color:var(--warn);font-size:1em;margin-bottom:8px}
+#confirm li{margin:4px 0 4px 18px}
+#confirm .dest{color:var(--mut);margin-top:8px;font-size:.9em}
+#confirm pre{white-space:pre-wrap;max-height:90px;overflow:auto;background:rgba(255,255,255,.05);border-radius:8px;padding:8px;margin-top:8px;font-size:.85em;color:var(--mut)}
+#confirm .btns{display:flex;gap:10px;margin-top:12px}
+#confirm button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600}
+#confirm #okBtn{background:var(--warn);color:#1a1100;border-color:var(--warn)}
+#progress{display:none;position:fixed;left:50%;top:9vh;transform:translateX(-50%);width:min(480px,90vw);background:rgba(8,14,10,.95);border:1px solid var(--line);border-radius:14px;padding:12px 16px;z-index:15}
+#progress div{padding:3px 0;color:var(--mut)}#progress .cur{color:var(--blue)}#progress .ok{color:var(--g)}
+/* settings + setup */
+.sheet{display:none;position:fixed;inset:0;background:rgba(2,5,4,.985);z-index:30;overflow:auto;padding:5vh 0}
+.sheet .in{width:min(680px,92vw);margin:0 auto}
+.sheet h1{font-weight:400;font-size:2.4vh;margin-bottom:2vh;letter-spacing:.04em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--mut);margin-top:2px}
+select,.sw{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 10px;font:inherit}
+.sw{min-width:54px;text-align:center}.sw.on{background:var(--g);color:#012;border-color:var(--g);font-weight:600}
+.btn{background:var(--g);color:#012;border:0;border-radius:10px;padding:9px 16px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.pbar{height:7px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g2),var(--g))}
+.ok{color:var(--g)}.no{color:var(--warn)}
+.step{display:none}.step.on{display:block}
+.cmds li{margin:8px 0 8px 18px;font-size:1.05em}
+/* island */
+#isl{display:none}
+body.island .app,body.island #bg,body.island .sheet{display:none!important}
+body.island #isl{display:block;position:fixed;left:50%;top:12px;transform:translateX(-50%);width:420px}
+#isl .pill{position:relative;display:flex;align-items:center;gap:8px;height:72px;padding:0 12px 0 4px;border-radius:40px;background:rgba(3,10,6,.94);border:1px solid rgba(110,231,168,.45);box-shadow:0 0 14px rgba(110,231,168,.28),0 0 2px rgba(160,255,205,.5) inset;cursor:pointer;font-size:13.5px}
+#isl .ig{position:absolute;left:-10px;top:-8px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,168,.35),transparent 70%);filter:blur(12px);pointer-events:none}
+#iorb{width:96px;height:96px;margin:-12px 0 -12px -12px;flex:none;position:relative}
+#itxt{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:relative}
+#isl .x{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);position:relative;flex:none}
+#isl #istop{border-color:rgba(255,122,138,.6);color:var(--bad)}
+body.island #confirm{position:fixed;top:98px;left:50%;transform:translateX(-50%);width:420px;bottom:auto}
+body.island #progress{position:fixed;top:98px;left:50%;transform:translateX(-50%);width:420px}
+body.island #confirm[style*="block"]~#progress{top:auto;bottom:4px}
+/* mini: just the orb, with a glow that fades out well inside the window */
+html body.mini #isl{width:64px;top:14px}
+html body.mini #isl .pill{width:64px;height:64px;padding:0;gap:0;justify-content:center;border-radius:50%;box-shadow:0 0 16px 2px rgba(110,231,168,.35),0 0 2px rgba(160,255,205,.6) inset}
+html body.mini #itxt,html body.mini #isl .x,html body.mini #isl .ig{display:none}
+html body.mini #iorb{margin:-16px}
+
+/* first-run setup, laid out like Kelpie's: steps on the left, one task per page, live status pills */
+#setup{padding:0;background:rgba(2,5,4,.6)}
+#setup .win{position:absolute;inset:6vh 8vw;display:grid;grid-template-columns:260px 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#setup .rail{background:linear-gradient(180deg,rgba(20,40,30,.96),rgba(6,14,10,.98));padding:28px 18px;display:flex;flex-direction:column;gap:6px}
+#setup .brandrow{display:flex;gap:12px;align-items:center;margin-bottom:22px}
+#setup .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#bfffd9,var(--g) 45%,var(--g2));box-shadow:0 0 18px rgba(110,231,168,.45)}
+#setup .brandrow b{display:block;font-size:1.15em}#setup .brandrow small{color:var(--mut)}
+#setup .st{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--mut);cursor:pointer}
+#setup .st.on{background:rgba(110,231,168,.12);color:var(--tx)}
+#setup .st i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1px solid var(--line)}
+#setup .st.done i{background:rgba(110,231,168,.2);color:var(--g);border-color:transparent}
+#setup .st.on i{background:var(--g);color:#012;border-color:transparent;font-weight:700}
+#setup .rail .foot{margin-top:auto;color:var(--mut);font-size:.85em}
+#setup .main{background:rgba(10,14,12,.98);display:flex;flex-direction:column;min-height:0}
+#setup .body{flex:1;overflow:auto;padding:36px 44px}
+#setup h1{font-size:2em;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+#setup .lead{color:var(--mut);margin-bottom:22px;max-width:760px;font-size:1.05em}
+#setup .box{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;background:rgba(255,255,255,.02)}
+#setup .box .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#setup .box h3{font-size:1.1em}#setup .box p{color:var(--mut);margin:6px 0 12px}
+#setup .pill{padding:4px 12px;border-radius:999px;font-size:.85em;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+#setup .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+#setup .pill.ok{background:rgba(110,231,168,.14);color:var(--g)}#setup .pill.no{background:rgba(255,193,94,.14);color:var(--warn)}#setup .pill.unk{background:rgba(255,255,255,.06);color:var(--mut)}
+#setup .btns{display:flex;gap:10px;flex-wrap:wrap}
+#setup .b1{background:linear-gradient(180deg,#8ff0bd,var(--g));color:#012;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+#setup .b2{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:10px 18px}
+#setup .row2{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+#setup .row2 .mini{width:28px;height:28px;border-radius:8px;background:radial-gradient(circle at 35% 30%,#bfffd9,var(--g) 45%,var(--g2))}
+#setup .row2 .hint{margin-left:auto;color:var(--warn);font-size:.9em}
+#setup .tog{width:42px;height:24px;border-radius:12px;background:#3a4a42;position:relative}#setup .tog:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#dfe}
+#setup .tog.on{background:var(--g)}#setup .tog.on:after{left:21px}
+#setup .small{color:var(--mut);font-size:.85em;margin-top:10px}#setup .small a{color:var(--tx);text-decoration:underline;cursor:pointer}
+#setup .nav{display:flex;align-items:center;gap:14px;padding:16px 28px;border-top:1px solid var(--line)}
+#setup .nav .sp{flex:1}#setup .nav button{background:none;border:0;color:var(--tx);padding:10px 16px}
+#setup .nav .go{background:linear-gradient(180deg,#8ff0bd,var(--g));color:#012;border-radius:10px;font-weight:600;padding:12px 26px}
+#setup .kv2{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;color:var(--mut)}#setup .kv2 b{color:var(--tx);font-weight:500}
+#setup .try{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+#setup .try .q{font-size:1.1em}#setup .try .pill{margin-left:auto}
+#setup input.tx{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;width:280px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body>
+<canvas id="bg"></canvas>
+
+<div id="isl"><div class="pill" id="pill"><div class="ig"></div><canvas id="iorb"></canvas><div id="itxt"></div><button class="x" id="istop" title="Stop">■</button><button class="x" id="ix" title="Close">✕</button></div></div>
+
+<div class="app nowidgets" id="app">
+  <div class="topbar">
+    <span class="chip"><span class="dot" id="micDot"></span><span id="micTxt"></span></span>
+    <span class="chip" id="modeChip"></span>
+    <span class="spacer"></span>
+    <button class="ib" id="muteBtn" title="Mute"></button>
+    <button class="ib" id="widgetsBtn" title="Panels">▦</button>
+    <button class="ib" id="setBtn" title="Settings">⚙</button>
+    <button class="ib" id="x" title="Close (Esc)">✕</button>
+  </div>
+  <div class="side" id="sideL"><div class="card"><h2 id="tToday"></h2><div id="today"></div></div><div class="card"><h2 id="tProj"></h2><div id="proj"></div></div></div>
+  <div class="mid">
+    <div class="brand">JIYAN</div>
+    <canvas id="orb"></canvas>
+    <div id="stateLabel"></div>
+    <div id="chat"></div>
+  </div>
+  <div class="side" id="sideR"><div class="card"><h2 id="tDue"></h2><div id="dl"></div></div><div class="card"><h2 id="tSys"></h2><div id="sys"></div></div></div>
+  <div class="bottom"><div class="bar"><button class="mic" id="mic"></button><input id="in" autofocus><span class="hint" id="hint"></span></div><button id="stopBtn"></button></div>
+</div>
+
+<div id="confirm"><h3 id="cTitle"></h3><ul id="cLines"></ul><div class="dest" id="cDest"></div><pre id="cPrev"></pre><div class="btns"><button id="noBtn"></button><button id="okBtn"></button></div></div>
+<div id="progress"></div>
+
+<div class="sheet" id="settings"><div class="in"><h1 id="sTitle"></h1><div id="sBody"></div><div style="margin-top:20px"><button class="btn" id="sClose"></button></div></div></div>
+<div class="sheet" id="setup"><div id="setupBody"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const native=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.jiyan;
+const send=m=>native&&native.postMessage(m);
+// ---------- i18n (Uzbek first) ----------
+const T={
+uz:{ready:"Tayyor",listening:"Tinglayapman…",thinking:"O'ylayapman…",doing:"Bajaryapman…",confirm:"Tasdiqlang",success:"Tayyor ✓",error:"Xatolik",stopped:"To'xtatildi",speaking:"Gapiryapman…",
+ micOn:"Mikrofon yoqilgan",micOff:"Mikrofon o'chirilgan",local:"Faqat shu kompyuterda",online:"Onlayn rejim",placeholder:"Buyruq yozing yoki Option+Space ni bosib turing…",hint:"Option+Space",stop:"To'xtat",
+ today:"Bugun",deadlines:"Muddatlar",projects:"Loyihalar",system:"Tizim",nothing:"Hozircha hech narsa yo'q",
+ cTitle:"Jiyan quyidagini qilmoqchi:",ok:"Tasdiqlash",no:"Bekor qilish",dest:"Ma'lumot yuboriladigan joy: ",
+ settings:"Sozlamalar",close:"Yopish",language:"Til",brain:"Miya",brainLocal:"Mahalliy (bepul, kompyuterda)",brainClaude:"Claude (onlayn, o'z hisobingiz)",
+ localOnly:"Faqat lokal rejim",localOnlyD:"Yoqilgan bo'lsa, hech narsa kompyuterdan chiqmaydi.",voice:"Ovozli javoblar",onlineVoice:"Onlayn ovoz (Microsoft)",onlineVoiceD:"Faqat lokal rejim o'chiq bo'lsa ishlaydi. Javob matni internetga yuboriladi.",
+ wake:"«Jiyan» deb chaqirish",wakeWords:"Chaqiruv so'zlari",wakeWordsD:"Vergul bilan ajrating",wakeD:"Doimiy tinglaydi. Qurilma ichida ishlaydi.",clap:"Ikki marta chapak",hotkey:"Option+Space bosib turib gapirish",login:"Kirishda avtomatik ishga tushirish",widgets:"Panellarni ko'rsatish",
+ privacy:"Maxfiylik: ovoz va ekran faqat shu kompyuterda qayta ishlanadi. Onlayn miya yoki ovozni yoqsangiz, nima yuborilishi oldindan ko'rsatiladi.",on:"Yoq",off:"O'ch",
+ setupTitle:"Jiyan'ga xush kelibsiz",next:"Keyingi",back:"Orqaga",grant:"Ruxsat berish",granted:"Berilgan",download:"Yuklab olish",done:"Boshlash",
+ perms:"Ruxsatlar",permsD:"Har bir ruxsat nima uchun kerakligi:",
+ pMic:["Mikrofon","Ovozingizni eshitish uchun."],pAx:["Maxsus imkoniyatlar (Accessibility)","Boshqa ilovalarda tugma bosish va yozish uchun."],pScr:["Ekranni yozish","«Ekranni o'qi» deganingizda ekranni ko'rish uchun."],pNot:["Bildirishnomalar","Eslatmalar uchun."],
+ models:"Modellar",modelsD:"Kompyuterda ishlaydi, internet kerak emas (yuklab olgandan keyin).",mStt:"Nutqni tanish",mLlm:"Mahalliy miya",
+ learn:"Uchta buyruq sinab ko'ring",c1:"«Telegramni och»",c2:"«Vazifa qo'sh matematika uy ishi»",c3:"«Ekranni o'qi»",
+ copyHint:"Option+Space ni bosib turing, gapiring, qo'yib yuboring."},
+ru:{ready:"Готов",listening:"Слушаю…",thinking:"Думаю…",doing:"Выполняю…",confirm:"Подтвердите",success:"Готово ✓",error:"Ошибка",stopped:"Остановлено",speaking:"Говорю…",
+ micOn:"Микрофон включён",micOff:"Микрофон выключен",local:"Только на этом компьютере",online:"Онлайн-режим",placeholder:"Напишите команду или удерживайте Option+Space…",hint:"Option+Space",stop:"Стоп",
+ today:"Сегодня",deadlines:"Сроки",projects:"Проекты",system:"Система",nothing:"Пока ничего нет",
+ cTitle:"Jiyan хочет сделать:",ok:"Подтвердить",no:"Отмена",dest:"Куда уйдут данные: ",
+ settings:"Настройки",close:"Закрыть",language:"Язык",brain:"Мозг",brainLocal:"Локальный (бесплатно, на компьютере)",brainClaude:"Claude (онлайн, ваш аккаунт)",
+ localOnly:"Только локально",localOnlyD:"Когда включено, ничто не покидает компьютер.",voice:"Голосовые ответы",onlineVoice:"Онлайн-голос (Microsoft)",onlineVoiceD:"Работает, только если «Только локально» выключено. Текст ответа уходит в интернет.",
+ wake:"Вызов словом «Jiyan»",wakeWords:"Слова для вызова",wakeWordsD:"Через запятую",wakeD:"Слушает постоянно. Работает на устройстве.",clap:"Двойной хлопок",hotkey:"Удерживать Option+Space и говорить",login:"Запускать при входе",widgets:"Показывать панели",
+ privacy:"Конфиденциальность: голос и экран обрабатываются только на этом компьютере. Если включить онлайн-мозг или голос, заранее покажу, что будет отправлено.",on:"Вкл",off:"Выкл",
+ setupTitle:"Добро пожаловать в Jiyan",next:"Далее",back:"Назад",grant:"Разрешить",granted:"Разрешено",download:"Скачать",done:"Начать",
+ perms:"Разрешения",permsD:"Зачем нужно каждое разрешение:",
+ pMic:["Микрофон","Чтобы слышать вас."],pAx:["Универсальный доступ","Чтобы нажимать кнопки и печатать в других приложениях."],pScr:["Запись экрана","Чтобы видеть экран, когда вы просите его прочитать."],pNot:["Уведомления","Для напоминаний."],
+ models:"Модели",modelsD:"Работают на компьютере, интернет не нужен (после загрузки).",mStt:"Распознавание речи",mLlm:"Локальный мозг",
+ learn:"Попробуйте три команды",c1:"«Открой Telegram»",c2:"«Добавь задачу математика»",c3:"«Прочитай экран»",
+ copyHint:"Удерживайте Option+Space, говорите, отпустите."},
+en:{ready:"Ready",listening:"Listening…",thinking:"Thinking…",doing:"Working on it…",confirm:"Please confirm",success:"Done ✓",error:"Something went wrong",stopped:"Stopped",speaking:"Speaking…",
+ micOn:"Microphone on",micOff:"Microphone off",local:"On this computer only",online:"Online mode",placeholder:"Type a command, or hold Option+Space…",hint:"Option+Space",stop:"Stop",
+ today:"Today",deadlines:"Deadlines",projects:"Projects",system:"System",nothing:"Nothing yet",
+ cTitle:"Jiyan wants to:",ok:"Confirm",no:"Cancel",dest:"Where data goes: ",
+ settings:"Settings",close:"Close",language:"Language",brain:"Brain",brainLocal:"Local (free, on this Mac)",brainClaude:"Claude (online, your own account)",
+ localOnly:"Local only",localOnlyD:"When on, nothing leaves this computer.",voice:"Spoken replies",onlineVoice:"Online voice (Microsoft)",onlineVoiceD:"Only works when Local only is off. The reply text is sent over the internet.",
+ wake:"Say “Jiyan” to wake",wakeWords:"Wake words",wakeWordsD:"Separated by commas",wakeD:"Always listening. Runs on this device.",clap:"Double clap",hotkey:"Hold Option+Space to talk",login:"Start at login",widgets:"Show panels",
+ privacy:"Privacy: voice and screen are processed on this Mac only. If you turn on the online brain or voice, I show what will be sent first.",on:"On",off:"Off",
+ setupTitle:"Welcome to Jiyan",next:"Next",back:"Back",grant:"Allow",granted:"Allowed",download:"Download",done:"Start",
+ perms:"Permissions",permsD:"What each permission is for:",
+ pMic:["Microphone","To hear you."],pAx:["Accessibility","To click and type in other apps."],pScr:["Screen Recording","To see your screen when you ask me to read it."],pNot:["Notifications","For reminders."],
+ models:"Models",modelsD:"They run on your Mac, no internet needed once downloaded.",mStt:"Speech recognition",mLlm:"Local brain",
+ learn:"Try three commands",c1:"“Open Telegram”",c2:"“Add task maths homework”",c3:"“Read my screen”",
+ copyHint:"Hold Option+Space, speak, release."}};
+let D={settings:{language:"uz",widgets:false,localOnly:true},setup:{},muted:false},lang="uz";
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+
+// ---------- state ----------
+let state="idle",target=0,amp=0,spin=0,active=true,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,flash=0,typer;
+const labels={idle:"ready",listening:"listening",thinking:"thinking",doing:"doing",confirm:"confirm",success:"success",error:"error",stopped:"stopped",speaking:"speaking"};
+function setState(s){state=s;const l=t(labels[s]||"ready");$("stateLabel").textContent=l;if(document.body.classList.contains("island")&&!["idle"].includes(s))$("itxt").textContent=l;
+  $("stateLabel").style.color=s==="error"?"var(--bad)":s==="confirm"?"var(--warn)":s==="doing"?"var(--blue)":s==="stopped"?"#8a9a92":"var(--mut)"}
+function say(txt,u,type){const m=document.createElement("div");m.className="m"+(u?" u":"");
+  if(type&&!reduce){clearInterval(typer);let i=0;m.textContent="";typer=setInterval(()=>{i=Math.min(txt.length,i+3);m.textContent=txt.slice(0,i);$("itxt").textContent=txt.slice(0,i);if(i>=txt.length)clearInterval(typer)},22)}
+  else{m.textContent=txt;$("itxt").textContent=u?"“"+txt+"”":txt}
+  $("chat").appendChild(m);while($("chat").children.length>3)$("chat").firstChild.remove()}
+const isErr=s=>/couldn't|can't|need .*permission|failed|didn't|not found|never|xato|ruxsat|qila olmayman|topa olmadim|не удалось|не могу|нужно разрешение|ошибка|^\(/i.test(s);
+
+// ---------- native -> page ----------
+window.jiyan=Object.assign(window.jiyan||{},{
+  setState:s=>setState(s),setLevel:v=>{target=v},setBands:a=>{live=performance.now();bandT=a},
+  setMode:m=>{const i=m==="island"||m==="mini";document.documentElement.classList.toggle("island",i);document.body.classList.toggle("island",i);document.body.classList.toggle("mini",m==="mini");setTimeout(osize,30);if(m==="island")fitIsland()},
+  setActive:a=>{active=a;if(a)requestAnimationFrame(orbFrame)},
+  setMuted:m=>{D.muted=m;paintTop()},
+  user:txt=>say(txt,1),
+  reply:txt=>{const e=isErr(txt);say(txt,0,1);setState(e?"error":"speaking");setTimeout(()=>{if(state==="speaking"||state==="error")setState(e?"error":"success");setTimeout(()=>{if(["success","error"].includes(state))setState("idle")},1500)},Math.min(4000,900+txt.length*30))},
+  notice:txt=>say(txt,0),
+  stopped:()=>{setState("stopped");hideConfirm();$("progress").style.display="none";setTimeout(()=>setState("idle"),1400)},
+  confirm:c=>showConfirm(c),
+  progress:p=>showProgress(p),
+  setupProgress:p=>setupProgress(p),
+  setData:d=>{D=d;lang=(d.settings&&d.settings.language)||"uz";document.documentElement.lang=lang;reduce=!!d.reduceMotion||matchMedia("(prefers-reduced-motion: reduce)").matches;render();maybeSetup()}
+});
+let bandT=new Array(32).fill(0),live=0;
+
+// ---------- rendering ----------
+function paintTop(){
+  const m=D.muted;$("micDot").className="dot"+(m?" off":"");$("micTxt").textContent=m?t("micOff"):t("micOn");
+  $("muteBtn").textContent=m?"🔇":"🎙";$("muteBtn").title=m?t("micOff"):t("micOn");
+  const s=D.settings||{};$("modeChip").innerHTML='<span class="dot'+(s.localOnly?"":" warn")+'"></span>'+(s.localOnly?t("local"):t("online"));
+}
+function render(){
+  const s=D.settings||{};
+  $("app").classList.toggle("nowidgets",!s.widgets);
+  $("in").placeholder=t("placeholder");$("hint").textContent=t("hint");$("stopBtn").textContent="■ "+t("stop");
+  $("tToday").textContent=t("today");$("tProj").textContent=t("projects");$("tDue").textContent=t("deadlines");$("tSys").textContent=t("system");
+  const nothing=`<div class="hint">${t("nothing")}</div>`;
+  $("today").innerHTML=(D.today||[]).length?D.today.map(x=>`<div class="task${x.done?" done":""}" data-id="${x.id}"><i></i><span></span></div>`).join(""):nothing;
+  [...document.querySelectorAll(".task")].forEach((e,i)=>{e.lastChild.textContent=D.today[i].title;e.onclick=()=>{e.classList.toggle("done");send({toggle:e.dataset.id})}});
+  $("dl").innerHTML=(D.deadlines||[]).length?D.deadlines.map(()=>`<div class="dl"><b></b><span></span></div>`).join(""):nothing;
+  [...document.querySelectorAll("#dl .dl")].forEach((e,i)=>{e.firstChild.textContent=D.deadlines[i][0];e.lastChild.textContent=D.deadlines[i][1]});
+  $("proj").innerHTML=(D.projects||[]).length?D.projects.map(()=>`<div class="kv"><b></b></div>`).join(""):nothing;
+  [...document.querySelectorAll("#proj .kv b")].forEach((e,i)=>e.textContent=D.projects[i]);
+  const sy=D.system||{};$("sys").innerHTML=["cpu","ram","ssd"].filter(k=>sy[k]!==undefined).map(k=>`<div class="kv"><span>${k.toUpperCase()}</span><b>${sy[k]}%</b></div>`).join("");
+  paintTop();if(state==="idle")setState("idle");
+  if(!document.body.classList.contains("island"))$("itxt").textContent=$("itxt").textContent||t("ready");
+}
+
+// ---------- confirmation (trusted clicks / keys only) ----------
+let confirmId=null;
+function showConfirm(c){confirmId=c.id;setState("confirm");$("cTitle").textContent=c.plan?t("cTitle")+" ("+c.lines.length+")":t("cTitle");
+  $("cLines").innerHTML=c.lines.map(()=>"<li></li>").join("");[...document.querySelectorAll("#cLines li")].forEach((e,i)=>e.textContent=c.lines[i]);
+  $("cDest").textContent=c.dest?t("dest")+c.dest:"";$("cPrev").style.display=c.preview?"block":"none";$("cPrev").textContent=c.preview||"";
+  $("noBtn").textContent=t("no")+"  (Esc)";$("okBtn").textContent=t("ok")+"  (⏎)";$("confirm").style.display="block";fitIsland()}
+function hideConfirm(){confirmId=null;$("confirm").style.display="none";fitIsland()}
+$("okBtn").addEventListener("click",e=>{if(!e.isTrusted||!confirmId)return;const id=confirmId;hideConfirm();send({confirm:id,trusted:true})});
+$("noBtn").addEventListener("click",e=>{if(!e.isTrusted)return;hideConfirm();send({cancel:1});setState("idle")});
+addEventListener("keydown",e=>{
+  if(confirmId&&e.isTrusted&&e.key==="Enter"&&document.activeElement!==$("in")){const id=confirmId;hideConfirm();send({confirm:id,trusted:true});e.preventDefault();return}
+  if(e.key==="Escape"){if(confirmId){hideConfirm();send({cancel:1});setState("idle")}else send({close:1})}});
+function showProgress(p){const el=$("progress");el.style.display="block";setState(p.state==="running"?"doing":p.state==="done"?"success":"stopped");
+  el.innerHTML=p.lines.map(()=>"<div></div>").join("");[...el.children].forEach((e,i)=>{e.textContent=(i<p.step?"✓ ":i===p.step&&p.state==="running"?"▶ ":"· ")+p.lines[i];e.className=i<p.step?"ok":i===p.step&&p.state==="running"?"cur":""});
+  if(p.state!=="running")setTimeout(()=>{el.style.display="none";fitIsland()},2500);fitIsland()}
+function fitIsland(){if(!native||!document.body.classList.contains("island")||document.body.classList.contains("mini"))return;setTimeout(()=>{const h=Math.ceil(document.body.scrollHeight||0);const need=98-$("isl").offsetHeight+$("isl").offsetHeight+($("confirm").style.display==="block"?$("confirm").offsetHeight+30:0)+($("progress").style.display==="block"?$("progress").offsetHeight+20:0)+50;send({islandHeight:Math.max(100,need)})},30)}
+
+// ---------- controls ----------
+$("in").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.value.trim())return;const q=e.target.value;say(q,1);e.target.value="";setState("thinking");
+  if(native)send({cmd:q});else setTimeout(()=>jiyan.reply("Mockup: no native app."),800)});
+$("mic").onclick=()=>send({mic:1});$("stopBtn").onclick=()=>{send({stop:1})};$("istop").onclick=e=>{e.stopPropagation();send({stop:1})};
+$("muteBtn").onclick=()=>send({mute:1});$("x").onclick=()=>send({close:1});$("ix").onclick=e=>{e.stopPropagation();send({close:1})};
+$("pill").onclick=e=>{if(!["ix","istop"].includes(e.target.id))send({expand:1})};
+$("widgetsBtn").onclick=()=>send({set:{widgets:!(D.settings||{}).widgets}});
+$("setBtn").onclick=()=>openSettings();$("sClose").onclick=()=>{$("settings").style.display="none"};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("settings").style.display==="block"){$("settings").style.display="none";e.stopPropagation()}},true);
+
+function openSettings(){const s=D.settings||{};lang=s.language||lang;$("sTitle").textContent=t("settings");$("sClose").textContent=t("close");
+  const sw=(k,v)=>`<button class="sw${v?" on":""}" data-k="${k}">${v?t("on"):t("off")}</button>`;
+  const sel=(k,opts,v)=>`<select data-k="${k}">${opts.map(o=>`<option value="${o[0]}"${o[0]===v?" selected":""}>${o[1]}</option>`).join("")}</select>`;
+  const row=(a,b,c)=>`<div class="row"><div>${a}${b?`<small>${b}</small>`:""}</div>${c}</div>`;
+  $("sBody").innerHTML=
+   row(t("language"),"",sel("language",[["uz","O'zbekcha"],["ru","Русский"],["en","English"]],s.language))+
+   row(t("brain"),"",sel("brain",[["local",t("brainLocal")],["claude",t("brainClaude")]],s.brain))+
+   row(t("localOnly"),t("localOnlyD"),sw("localOnly",s.localOnly))+
+   row(t("voice"),"",sw("voiceReplies",s.voiceReplies))+
+   row(t("onlineVoice"),t("onlineVoiceD"),sw("onlineVoice",s.onlineVoice))+
+   row(t("hotkey"),"",sw("hotkeyEnabled",s.hotkeyEnabled))+
+   row(t("wake"),t("wakeD"),sw("wakeEnabled",s.wakeEnabled))+
+   row(t("wakeWords"),t("wakeWordsD"),`<input id="ww" value="${(s.wakeWords||["jiyan"]).join(", ")}" style="width:190px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 10px;font:inherit">`)+
+   row(t("clap"),"",sw("clapEnabled",s.clapEnabled))+
+   row(t("login"),"",sw("startAtLogin",s.startAtLogin))+
+   row(t("widgets"),"",sw("widgets",s.widgets))+
+   `<p class="hint" style="margin-top:14px">${t("privacy")}</p><div style="margin-top:14px"><button class="btn ghost" id="rerun">Run setup again</button></div>`;
+  $("rerun").onclick=()=>{$("settings").style.display="none";window._setupDone=0;setupStep=0;$("setup").style.display="block";drawSetup()};
+  document.querySelectorAll("#sBody .sw").forEach(b=>b.onclick=()=>send({set:{[b.dataset.k]:!b.classList.contains("on")}}));
+  $("ww").onchange=()=>send({set:{wakeWords:$("ww").value.split(",").map(x=>x.trim()).filter(Boolean)}});
+  document.querySelectorAll("#sBody select").forEach(b=>b.onchange=()=>send({set:{[b.dataset.k]:b.value}}));
+  $("settings").style.display="block"}
+const _sd=window.jiyan.setData;window.jiyan.setData=d=>{_sd(d);if($("settings").style.display==="block")openSettings()};
+
+// ---------- first-run setup (Kelpie-style: steps rail, one job per page, live status) ----------
+let setupStep=0,progress={},tried={};
+const ST=[["Welcome","Xush kelibsiz","Добро пожаловать"],["This Mac","Bu Mac","Этот Mac"],["Models","Modellar","Модели"],["Microphone","Mikrofon","Микрофон"],["Permissions","Ruxsatlar","Разрешения"],["Practice","Mashq","Практика"],["Make it yours","Sozlash","Под себя"]];
+const stn=i=>ST[i][lang==="uz"?1:lang==="ru"?2:0];
+function maybeSetup(){if(D.settings&&D.settings.onboarded===false&&$("setup").style.display!=="block"&&!window._setupDone){$("setup").style.display="block";drawSetup();window._setupPoll=setInterval(()=>{if($("setup").style.display==="block")send({setup:"refresh"});else clearInterval(window._setupPoll)},2000)}else if($("setup").style.display==="block")drawSetup()}
+function setupProgress(p){progress[p.id]=p;if($("setup").style.display==="block")drawSetup()}
+function pill(state,txt){return `<span class="pill ${state}">${txt}</span>`}
+function stepDone(i){const s=D.setup||{};return i===0||i===1||(i===2&&s.sttMulti)||(i===3&&s.mic==="granted")||(i===4&&s.accessibility&&s.screen)||(i===5&&Object.keys(tried).length>0)}
+function drawSetup(){
+ const s=D.setup||{},set=D.settings||{},E=lang==="en"||!lang;
+ const OK=pill("ok",lang==="uz"?"Tayyor":lang==="ru"?"Готово":"Ready"),NO=pill("no",lang==="uz"?"Sozlanmagan":lang==="ru"?"Не настроено":"Not set up"),UN=pill("unk",lang==="uz"?"Noma'lum":lang==="ru"?"Неизвестно":"Unknown");
+ const prog=id=>{const p=progress[id];return p?(p.error?`<p class="small" style="color:var(--warn)">${p.error}</p>`:`<div class="pbar"><i style="width:${p.pct||0}%"></i></div><p class="small">${p.pct||0}%</p>`):""};
+ const permBox=(title,desc,ok,act,reset)=>`<div class="box"><div class="hd"><h3>${title}</h3>${ok===true?OK:ok===false?NO:UN}</div><p>${desc}</p>
+   ${ok===true?"":`<div class="btns"><button class="b1" data-a="${act}">Allow…</button><button class="b2" data-a="${act}:open">Open System Settings</button></div>
+   <div class="row2"><span class="mini"></span><b>Jiyan</b><span class="hint">turn this on →</span><span class="tog${ok?" on":""}"></span></div>
+   <p class="small">Switch already on but it still says “Not set up”? That switch belongs to an older copy of Jiyan. <a data-a="${reset}">Reset and ask again</a></p>`}</div>`;
+ const pages=[
+  `<h1>${E?"Meet Jiyan":lang==="uz"?"Jiyan bilan tanishing":"Знакомьтесь, Jiyan"}</h1><p class="lead">${E?"A voice assistant that runs on this Mac. Say what you want and it opens, clicks, types, tracks your deadlines and reads pages for you. Your voice and screen stay on this computer.":lang==="uz"?"Bu Mac'da ishlaydigan ovozli yordamchi. Nima kerakligini ayting: ochadi, bosadi, yozadi, muddatlarni kuzatadi, sahifalarni o'qiydi. Ovoz va ekran shu kompyuterda qoladi.":"Голосовой помощник, который работает на этом Mac. Голос и экран остаются на компьютере."}</p>
+   <div class="box"><div class="hd"><h3>${E?"Language":lang==="uz"?"Til":"Язык"}</h3></div><p>${E?"For the interface and replies.":""}</p><select id="lg"><option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></select></div>`,
+  `<h1>${E?"This Mac":stn(1)}</h1><p class="lead">${E?"Jiyan picks models that fit, so the Mac stays fast.":""}</p><div class="box"><div class="kv2"><span>Chip</span><b>${s.chip||"Apple Silicon"}</b><span>Memory</span><b>${s.ramGB?s.ramGB+" GB":"?"}</b><span>Speech</span><b>Whisper small + Uzbek fine-tune (on device)</b><span>Brain</span><b>${set.localModel||"qwen3-vl:4b-instruct"} (local) · Claude optional</b><span>Voice</span><b>Piper, English and Russian (on device)</b></div></div>`,
+  `<h1>${E?"Download the models":stn(2)}</h1><p class="lead">${E?"Once, with progress. After this Jiyan works offline.":""}</p>
+   <div class="box"><div class="hd"><h3>Speech recognition and voices</h3>${s.sttMulti?OK:NO}</div><p>About 520 MB: English/Russian speech, the Uzbek model, and two voices.</p>${s.sttMulti?"":`<div class="btns"><button class="b1" data-a="download:stt">Download</button></div>`}${prog("stt-multi")}${prog("stt-uz")}</div>
+   <div class="box"><div class="hd"><h3>Local brain</h3>${s.llm?OK:NO}</div><p>About 3.3 GB. Needed for open questions and multi-step jobs; simple commands work without it.</p>${s.llm?"":`<div class="btns"><button class="b1" data-a="download:llm">Download</button></div>`}${prog("llm")}</div>`,
+  `<h1>${E?"Let Jiyan hear you":stn(3)}</h1><p class="lead">${E?"Jiyan listens for its name and for “Option + Space”. Sound is processed on this Mac.":""}</p>`+permBox(E?"Microphone":stn(3),E?"To hear what you say.":"",s.mic==="granted"?true:s.mic==="ask"?null:false,"perm:mic","perm:reset:mic"),
+  `<h1>${E?"Give Jiyan its two permissions":stn(4)}</h1><p class="lead">${E?"Click Allow… and macOS adds Jiyan to the list in System Settings; turn that switch on. Jiyan notices the change by itself.":""}</p>`+
+   permBox("Accessibility",E?"Lets Jiyan read buttons and fields in your apps and press them for you.":"",s.accessibility===true?true:false,"perm:accessibility","perm:reset:accessibility")+
+   permBox("Screen Recording",E?"Lets Jiyan see the screen when you ask it to read something or play chess.":"",s.screen===true?true:false,"perm:screen","perm:reset:screen")+
+   permBox(E?"Notifications":"Notifications",E?"For deadline reminders.":"",s.notifications==="granted"?true:s.notifications==="ask"?null:false,"perm:notifications","perm:notifications:open"),
+  `<h1>${E?"Try it":stn(5)}</h1><p class="lead">${E?"Hold Option + Space, say one of these, and let go. Or say “Jiyan” first.":""}</p>`+
+   [["“Open Calculator and press 7”","open"],["“Add deadline Science fair on March 3”","add_item"],["“What's the best move?” (on a chess site)","chess"]].map(c=>`<div class="try"><span class="q">${c[0]}</span>${tried[c[1]]?OK:UN}</div>`).join(""),
+  `<h1>${E?"Make it yours":stn(6)}</h1><p class="lead">${E?"You can change all of this later in Settings.":""}</p>
+   <div class="box"><div class="hd"><h3>${E?"Wake words":"Wake words"}</h3></div><p>${E?"Say one of these to call Jiyan.":""}</p><input class="tx" id="sww" value="${(set.wakeWords||["jiyan"]).join(", ")}"></div>
+   <div class="box"><div class="hd"><h3>${E?"Start at login":"Start at login"}</h3><span class="tog${set.startAtLogin?" on":""}" id="slog"></span></div></div>
+   <div class="box"><div class="hd"><h3>${E?"Brain":"Brain"}</h3></div><p>${E?"Local is free and private. Claude is smarter and faster, and uses your own account (it shows you what it sends first).":""}</p><select id="sbr"><option value="local">Local</option><option value="claude">Claude (online)</option></select></div>`];
+ const rail=ST.map((n,i)=>`<div class="st${i===setupStep?" on":stepDone(i)?" done":""}" data-i="${i}"><i>${stepDone(i)&&i!==setupStep?"✓":i+1}</i>${stn(i)}</div>`).join("");
+ $("setupBody").innerHTML=`<div class="win"><div class="rail"><div class="brandrow"><div class="logo"></div><div><b>Jiyan</b><small>Setup</small></div></div>${rail}<div class="foot">${E?"Jiyan runs locally. You can rerun setup any time from Settings.":""}</div></div>
+  <div class="main"><div class="body">${pages[setupStep]}</div><div class="nav">${setupStep>0?`<button id="sb">${E?"Back":"←"}</button>`:""}<span class="sp"></span><button id="sl">${E?"Do this later":lang==="uz"?"Keyinroq":"Позже"}</button><button class="go" id="sn">${setupStep<6?(E?"Continue":lang==="uz"?"Davom etish":"Продолжить"):(E?"Start using Jiyan":lang==="uz"?"Boshlash":"Начать")}</button></div></div></div>`;
+ $("setupBody").parentElement.style.width="auto";
+ document.querySelectorAll("#setup .st").forEach(e=>e.onclick=()=>{setupStep=+e.dataset.i;drawSetup()});
+ document.querySelectorAll("#setup [data-a]").forEach(b=>b.onclick=()=>send({setup:b.dataset.a}));
+ const lg=$("lg");if(lg){lg.value=lang;lg.onchange=()=>send({set:{language:lg.value}})}
+ const sw=$("sww");if(sw)sw.onchange=()=>send({set:{wakeWords:sw.value.split(",").map(x=>x.trim()).filter(Boolean)}});
+ const sl=$("slog");if(sl)sl.onclick=()=>send({set:{startAtLogin:!sl.classList.contains("on")}});
+ const sb2=$("sbr");if(sb2){sb2.value=set.brain||"local";sb2.onchange=()=>send({set:{brain:sb2.value,localOnly:sb2.value!=="claude"}})}
+ const fin=()=>{window._setupDone=1;$("setup").style.display="none";send({set:{onboarded:true}})};
+ $("sn").onclick=()=>{if(setupStep<6){setupStep++;drawSetup()}else fin()};$("sl").onclick=()=>{if(setupStep<6){setupStep++;drawSetup()}else fin()};
+ if($("sb"))$("sb").onclick=()=>{setupStep--;drawSetup()}}
+// mark practice commands as tried when Jiyan runs them
+const _reply=window.jiyan.reply;window.jiyan.reply=t=>{_reply(t);const l=(t||"").toLowerCase();if(l.includes("calculator")||l.includes("clicking"))tried.open=1;if(l.includes("added")||l.includes("due"))tried.add_item=1;if(l.includes("best move"))tried.chess=1;if($("setup").style.display==="block")drawSetup()};
+
+// ---------- orb ----------
+const oc=$("orb"),ox=oc.getContext("2d"),ic=$("iorb"),ix=ic.getContext("2d"),dpr=devicePixelRatio||1;let ow=0,oh=0,iw=0,ih=0;
+function osize(){const a=oc.clientWidth,b=oc.clientHeight,c2=ic.clientWidth,d2=ic.clientHeight;if(a&&b){ow=a;oh=b;oc.width=ow*dpr;oc.height=oh*dpr}if(c2&&d2){iw=c2;ih=d2;ic.width=iw*dpr;ic.height=ih*dpr}}
+addEventListener("resize",osize);setTimeout(osize,50);let ow0=0;
+const N=144,bars=new Float32Array(N),bandS=new Float32Array(32);
+const cfg={idle:.08,listening:.55,thinking:.22,doing:.3,confirm:.12,speaking:.7,success:.2,error:.15,stopped:0};
+const tint=()=>state==="error"?"255,122,138":state==="confirm"?"255,193,94":state==="doing"?"111,211,255":state==="stopped"?"150,160,155":"110,231,168";
+function drawOrb(c,w,h,R,t,step,lw){
+ const cx=w/2,cy=h/2,col=tint();c.globalCompositeOperation="lighter";
+ const g=c.createRadialGradient(cx,cy,0,cx,cy,R*1.6);g.addColorStop(0,`rgba(${col},${.14+amp*.25})`);g.addColorStop(.5,`rgba(${col},${.05+amp*.1})`);g.addColorStop(1,"transparent");c.fillStyle=g;c.fillRect(0,0,w,h);
+ for(let i=0;i<N;i+=step){const a=i/N*Math.PI*2+spin,n=reduce?0:Math.sin(a*3+t*1.4)*.5+Math.sin(a*7-t*2.1)*.3+Math.sin(a*13+t*3.3)*.2,kk=Math.abs(((i/N+.25)%1)*2-1),bv=bandS[Math.min(31,Math.floor(kk*32))];
+  const want=R*.05+R*.05*(.6+.4*n)+R*bv*(.78+.22*n);bars[i]+=(want-bars[i])*.18;const r0=R*1.02,r1=r0+bars[i];
+  c.strokeStyle=`rgba(${col},${.4+Math.min(.5,bars[i]/R)})`;c.lineWidth=lw;c.lineCap="round";c.beginPath();c.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.stroke()}
+ for(let k=0;k<3;k++){c.beginPath();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,w2=reduce?0:Math.sin(a*(2+k)+t*(.8+k*.4)+k)*.5+Math.sin(a*(5+k)-t*1.1)*.5,r=R*(.86-k*.09)+w2*R*(.03+amp*.16);const px=cx+Math.cos(a)*r,py=cy+Math.sin(a)*r;i?c.lineTo(px,py):c.moveTo(px,py)}
+  c.closePath();c.strokeStyle=`rgba(${col},${.6-k*.14})`;c.lineWidth=lw*.7;c.stroke()}
+ if(state==="thinking"||state==="doing"){c.strokeStyle="rgba(220,255,235,.9)";c.lineWidth=lw*1.2;c.beginPath();c.arc(cx,cy,R*1.28,t*2.4,t*2.4+1.1);c.stroke()}
+ c.globalCompositeOperation="source-over"}
+let lastDraw=0;
+function orbFrame(ts){
+ if(!active||document.hidden)return;           // nothing runs while hidden
+ const isl=document.body.classList.contains("island");if(isl?ic.clientWidth!==iw:oc.clientWidth!==ow){osize()}
+ if(ts-lastDraw<(reduce?120:33)){requestAnimationFrame(orbFrame);return}   // 30 fps (8 with Reduce Motion): smooth enough, far lighter on the GPU
+ lastDraw=ts;const t=ts/1000,fake=!native||performance.now()-live>600;
+ const sim=native?0:state==="listening"?(.45+.35*Math.sin(t*2.3)*Math.sin(t*.9+1)):state==="speaking"?(.5+.4*Math.sin(t*3.1)):0;
+ for(let j=0;j<32;j++){const tv=fake?Math.abs(sim)*(1-j/45)*(.55+.45*Math.sin(t*3+j*.8)):bandT[j];bandS[j]+=(tv-bandS[j])*(tv>bandS[j]?.55:.14)}
+ const lvl=fake?Math.abs(sim):target,goal=(cfg[state]||.08)*.35+lvl*1.15;amp+=(goal-amp)*(goal>amp?.4:.1);spin+=reduce?0:(["thinking","doing"].includes(state)?.018:.003);
+ if(document.body.classList.contains("island")){ix.setTransform(dpr,0,0,dpr,0,0);ix.clearRect(0,0,iw,ih);drawOrb(ix,iw,ih,Math.min(iw,ih)*.2,t,3,1.6)}
+ else{ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,ow,oh);drawOrb(ox,ow,oh,Math.min(ow,oh)*.27,t,1,2)}
+ requestAnimationFrame(orbFrame)}
+requestAnimationFrame(orbFrame);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&active)requestAnimationFrame(orbFrame)});
+
+// ---------- background ridges (drawn at low rate, static when reduced) ----------
+const c=$("bg"),x=c.getContext("2d");let W,H;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;drawBg(0)}addEventListener("resize",size);
+function drawBg(t){x.clearRect(0,0,W,H);const glow=x.createRadialGradient(W/2,H*.7,0,W/2,H*.7,W*.5);glow.addColorStop(0,"rgba(110,231,168,.2)");glow.addColorStop(.4,"rgba(47,158,107,.07)");glow.addColorStop(1,"transparent");x.fillStyle=glow;x.fillRect(0,0,W,H);
+ for(let l=0;l<6;l++){x.beginPath();const base=H*(.7+l*.04),amp2=H*(.08-l*.008);for(let i=0;i<=W;i+=8){const u=i/W,hill=Math.exp(-Math.pow((u-.5)/.28,2)),y=base-hill*amp2*3*(1-l*.1)+Math.sin(u*7+l+t/9000)*amp2*.3;i?x.lineTo(i,y):x.moveTo(i,y)}
+  x.strokeStyle=`rgba(110,231,168,${.42-l*.06})`;x.lineWidth=1.1;x.stroke();x.lineTo(W,H);x.lineTo(0,H);x.fillStyle=`rgba(2,5,4,${.6+l*.06})`;x.fill()}}
+size();   // background is drawn once (and on resize): it never needs to animate
+setState("idle");render();send({ready:1});
+// browser preview only (no native app): #island #widgets #confirm #settings #setup
+if(!native){const h=location.hash;
+ if(h.includes("widgets")){D={settings:{language:"uz",widgets:true,localOnly:true,onboarded:true},today:[{id:"a",title:"Fizika varag'ini tugatish"},{id:"b",title:"Ingliz tili insho"}],deadlines:[["JAN 10","Adabiyot inshosi"],["JAN 15","Kimyo imtihoni"]],projects:["Fan ko'rgazmasi robot","Maktab gazetasi"],system:{cpu:12,ram:41,ssd:13},muted:false,setup:{}};render()}
+ else{D={settings:{language:h.includes("ru")?"ru":h.includes("en")?"en":"uz",widgets:false,localOnly:true,onboarded:!h.includes("setup")},muted:false,setup:{mic:"granted",accessibility:false,screen:false,notifications:"ask",sttMulti:true,llm:false}};lang=D.settings.language;render()}
+ if(h.includes("mini"))jiyan.setMode("mini");else if(h.includes("island"))jiyan.setMode("island");
+ if(h.includes("confirm")){say("Telegram: tasdiqlash kerak",0);showConfirm({id:"x",lines:["Send on Telegram to @example_mom_user (Mom): “I will be late”"],dest:null})}
+ if(h.includes("settings"))openSettings();
+ if(h.includes("setup")){const m=h.match(/setup(\d)/);if(m)setupStep=+m[1];D.setup={mic:"granted",accessibility:false,screen:true,notifications:"ask",sttMulti:true,llm:false,chip:"Apple M4",ramGB:16};maybeSetup()}
+ if(h.includes("listening"))setState("listening");
+ if(h.includes("chat")){say("Ekranni o'qi",1);say("Ekranda Stanford arizasi ko'rinyapti. Insho yo'q va 90 dollar to'lov amalga oshmagan.",0)}}
+</script></body></html>

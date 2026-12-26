@@ -1,0 +1,47 @@
+{
+ "name": "Aziza",
+ "academics": [
+  [
+   "Mathematics",
+   72,
+   "6/7"
+  ],
+  [
+   "Physics",
+   60,
+   "5/7"
+  ],
+  [
+   "Literature",
+   48,
+   "—"
+  ],
+  [
+   "Chemistry",
+   55,
+   "5/7"
+  ]
+ ],
+ "projects": [
+  "Science fair robot",
+  "School newsletter",
+  "Chess club"
+ ],
+ "research": [
+  "Robotics",
+  "Renewable energy"
+ ],
+ "stats": [
+  [
+   "Goal",
+   "Study engineering"
+  ],
+  [
+   "Languages",
+   "Uzbek, Russian, English"
+  ]
+ ],
+ "contacts": {
+  "mom": "example_mom_user"
+ }
+}

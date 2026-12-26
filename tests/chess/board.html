@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#2b2b2b}#b{position:absolute;left:60px;top:40px;width:480px;height:480px;display:grid;grid-template-columns:repeat(8,60px)}#b div{width:60px;height:60px;background-size:100%}.l{background-color:#f0d9b5}.d{background-color:#b58863}</style>
+<div id="b"></div><script>
+// renders the FEN in the URL hash with Lichess's cburnett pieces; "flip" in the hash puts black at the bottom
+var h=decodeURIComponent(location.hash.slice(1)),flip=h.indexOf('flip')>=0,fen=h.replace('flip','').trim()||'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+var rows=fen.split(' ')[0].split('/').map(function(r){return r.replace(/\d/g,function(n){return ' '.repeat(+n)})});
+var b=document.getElementById('b');
+for(var r=0;r<8;r++)for(var c=0;c<8;c++){var rr=flip?7-r:r,cc=flip?7-c:c,ch=rows[rr][cc],d=document.createElement('div');d.className=((rr+cc)%2?'d':'l');
+ if(ch!==' '){var col=ch===ch.toUpperCase()?'w':'b';d.style.backgroundImage='url(https://lichess1.org/assets/piece/cburnett/'+col+ch.toUpperCase()+'.svg)'}b.appendChild(d)}
+</script>

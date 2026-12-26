@@ -1,0 +1,51 @@
+id,split,lang,text,expected
+1,dev,uz,Telegramni och,open_app
+2,dev,uz,Safarini ochib ber,open_app
+3,dev,uz,Notion ilovasini och,open_app
+4,heldout,uz,Chrome ni och,open_app
+5,dev,uz,youtube.com ni och,open_url
+6,heldout,uz,github.com saytini och,open_url
+7,dev,uz,Qidir eng yaxshi telefon,search_web
+8,heldout,uz,Internetdan ob-havoni qidir,search_web
+9,dev,uz,Ovozni ko'tar,set_volume
+10,dev,uz,Ovozni pasaytir,set_volume
+11,heldout,uz,Ovozni o'chir,set_volume
+12,dev,uz,Ovozni 40 ga qo'y,set_volume
+13,dev,uz,Skrinshot ol,key
+14,dev,uz,Nusxa ol,key
+15,dev,uz,Joylashtir,key
+16,heldout,uz,Bekor qil,key
+17,dev,uz,Saqlab qo'y,key
+18,dev,uz,Yangi varaq och,key
+19,heldout,uz,Varaqni yop,key
+20,dev,uz,Pastga sur,scroll
+21,heldout,uz,Yuqoriga sur,scroll
+22,dev,uz,Vazifa qo'sh matematika uy ishi,add_item
+23,dev,uz,Ertaga vazifa qo'sh kitob o'qish,add_item
+24,heldout,uz,Bugun vazifa qo'sh dars tayyorlash,add_item
+25,dev,uz,Matematika bajarildi,complete
+26,dev,uz,Nima qilishim kerak,answer
+27,heldout,uz,Soat nechi,answer
+28,dev,uz,Musiqani to'xtat,media
+29,dev,uz,Ekranni o'qi,look_screen
+30,heldout,uz,10 daqiqadan keyin choy ichishni eslat,remind
+31,dev,uz-ru,Открой Safari,open_app
+32,dev,uz-ru,Telegram ni открой,open_app
+33,heldout,uz-ru,Ovozni тише qil,set_volume
+34,dev,uz-ru,Громкость ni kamaytir,set_volume
+35,dev,uz-ru,Скриншот qil,key
+36,heldout,uz-ru,Сохрани faylni,key
+37,dev,uz-ru,Закрой oynani,key
+38,dev,uz-ru,Yangi вкладка och,key
+39,dev,uz-ru,Pastga прокрути,scroll
+40,heldout,uz-ru,Вверх sur,scroll
+41,dev,uz-ru,Добавь vazifa kitob o'qish,add_item
+42,dev,uz-ru,Задача qo'sh физика,add_item
+43,heldout,uz-ru,Matematika готово,complete
+44,dev,uz-ru,Что у меня qilishim kerak,answer
+45,dev,uz-ru,Музыку pause qil,media
+46,heldout,uz-ru,Прочитай ekranni,look_screen
+47,dev,uz-ru,Напомни 5 daqiqadan keyin choy,remind
+48,dev,uz-ru,Найди eng yaxshi kofe,search_web
+49,heldout,uz-ru,Mikrofonni выключи,mute
+50,heldout,uz-ru,To'xta стоп,stop
