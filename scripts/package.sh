@@ -21,7 +21,9 @@ cp "$(command -v stockfish || echo /opt/homebrew/bin/stockfish)" "$RES/bin/stock
 cp -R /Applications/Ollama.app/Contents/Resources/. "$RES/ollama/"
 
 # 3) text-to-speech: a relocatable Python with Piper (GPL-3.0, separate process) and nothing else
-PYHOME="$(dirname "$(dirname "$(uv python find 3.12)")")"
+# the standalone Python itself (not a venv, whose links point outside the app)
+PYBIN="$(cd / && uv python find --system 3.12 2>/dev/null || uv python find 3.12)"
+PYHOME="$(dirname "$(dirname "$(python3 -c "import os,sys;print(os.path.realpath(sys.argv[1]))" "$PYBIN")")")"
 rm -rf "$RES/tts-python"; cp -R "$PYHOME" "$RES/tts-python"
 uv pip install -q --python "$RES/tts-python/bin/python3" --break-system-packages piper-tts
 find "$RES/tts-python" -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null; find "$RES/tts-python" -type d \( -name test -o -name tests -o -name idle_test \) -prune -exec rm -rf {} + 2>/dev/null || true
@@ -30,10 +32,10 @@ find "$RES/tts-python" -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/d
 cp LICENSE THIRD_PARTY_LICENSES.md "$RES/"
 
 # 5) sign (inside-out) and build the dmg
-KC="$HERE/.signing/jiyan-dev.keychain-db"; [ -f "$KC" ] && security unlock-keychain -p jiyan "$KC" 2>/dev/null
-ID="${SIGN_ID:-$([ -f "$KC" ] && echo "Jiyan Local Dev" || echo -)}"; KCARG=(); [ -z "${SIGN_ID:-}" ] && [ -f "$KC" ] && KCARG=(--keychain "$KC")
-find "$RES" -type f \( -name "*.dylib" -o -name "*.so" -o -perm +111 \) -exec codesign --force "${KCARG[@]}" --sign "$ID" {} \; 2>/dev/null || true
-codesign --force --deep "${KCARG[@]}" --sign "$ID" ${SIGN_ID:+--options runtime} "$APP"
+# Release builds are ad-hoc signed (a local development certificate means nothing on other Macs). With a Developer ID set SIGN_ID.
+ID="${SIGN_ID:--}"
+find "$RES" -type f \( -name "*.dylib" -o -name "*.so" -o -perm +111 \) -exec codesign --force --sign "$ID" {} \; 2>/dev/null || true
+codesign --force --deep --sign "$ID" ${SIGN_ID:+--options runtime} "$APP"
 mkdir -p dist; rm -f dist/Jiyan.dmg
 STAGE="$(mktemp -d)"; cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
 hdiutil create -volname Jiyan -srcfolder "$STAGE" -ov -format UDZO dist/Jiyan.dmg >/dev/null
