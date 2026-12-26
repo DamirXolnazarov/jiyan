@@ -6,6 +6,7 @@ import UserNotifications
 /// Every one is registered in the Executor allowlist; nothing here runs unless the Agent asks for it by name.
 enum Capabilities {
     static var lastExternal: NSRunningApplication?
+    static var lastFound: [String] = []   // results of the last file search, for "open number 2"
     static weak var agent: Agent?
 
     static func registerAll(agent a: Agent) {
@@ -378,9 +379,31 @@ enum Capabilities {
             let found = r.out.split(separator: "\n").filter { !$0.contains("/Library/") }.prefix(5)
             return found.isEmpty ? "(no files named “\(q)”)" : "Found: " + found.joined(separator: "; ")
         }
+        Executor.register("smart_find", describe: { "Find “\($0.s("query") ?? "")” on your Mac" }) { a, x in
+            let q = a.s("query") ?? ""; if q.isEmpty { return nil }
+            let hits = SmartFind.search(q)
+            Capabilities.lastFound = hits.map { $0.path }
+            if hits.isEmpty { return "(I couldn't find anything like “\(q)”. Tell me roughly what it is: a movie, a song, a document…)" }
+            if hits.count == 1 || (hits[0].score >= 3 && hits[0].score > (hits.count > 1 ? hits[1].score + 1.5 : 0)), a.args["open"] as? Bool == true {
+                if !x.dry { x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: hits[0].path)) }
+                return "Opened \(URL(fileURLWithPath: hits[0].path).lastPathComponent)."
+            }
+            return "Here's what I found:\n" + hits.enumerated().map { SmartFind.describe($0.element, $0.offset + 1) }.joined(separator: "\n") + "\nSay “open number 1” (or 2, 3…)."
+        }
+        Executor.register("open_found", describe: { "Open result number \($0.args["n"] ?? "?")" }) { a, x in
+            let n = (a.args["n"] as? Int) ?? 1
+            guard n >= 1, n <= Capabilities.lastFound.count else { return "(There's no result number \(n). Search again first.)" }
+            let p = Capabilities.lastFound[n - 1]
+            if x.dry { print("DRY open_found \(p)"); return nil }
+            x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: p)); return "Opened \(URL(fileURLWithPath: p).lastPathComponent)."
+        }
         Executor.register("open_file", describe: { "Open the file “\($0.s("query") ?? "")”" }) { a, x in
             let q = (a.s("query") ?? "").trimmingCharacters(in: .whitespaces); if q.isEmpty { return nil }
-            guard let path = findDocument(q) else { return "(I couldn't find a file called “\(q)”)" }
+            guard let path = findDocument(q) else {
+                let hits = SmartFind.search(q); Capabilities.lastFound = hits.map { $0.path }
+                if hits.isEmpty { return "(I couldn't find a file like “\(q)”)" }
+                return "No file has exactly that name. Closest matches:\n" + hits.enumerated().map { SmartFind.describe($0.element, $0.offset + 1) }.joined(separator: "\n") + "\nSay “open number 1” (or 2, 3…)."
+            }
             if x.dry { print("DRY open_file \(path)"); return nil }
             x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: path)); return "Opened \(URL(fileURLWithPath: path).lastPathComponent)."
         }

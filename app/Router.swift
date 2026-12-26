@@ -101,6 +101,19 @@ final class Router {
             if topic.count >= 3 { return r("Looking it up: \(topic).", "Qidiryapman: \(topic).", "Ищу: \(topic).", [Act("research", ["topic": topic])]) }
         }
 
+        // "open number 2" / "the first one" after a file search
+        if !Capabilities.lastFound.isEmpty, let m = text.firstMatch(of: /^(?:open )?(?:number |the |result )?(1|2|3|4|5|one|two|three|four|five|first|second|third|fourth|fifth)(?: one| result)?$/) {
+            let map = ["one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5]
+            let n = Int(String(m.1)) ?? map[String(m.1)] ?? 1
+            return r("Opening it.", "Ochilmoqda.", "Открываю.", [Act("open_found", ["n": n])])
+        }
+        // smart file search: "find the Project Hail Mary movie", "where is my physics essay"
+        if has(toks, ["find", "where", "search", "look", "qayerda", "где", "найди"]) && has(toks, ["movie", "film", "video", "song", "music", "photo", "picture", "file", "document", "pdf", "essay", "presentation", "spreadsheet", "downloaded", "kino", "fayl", "фильм", "файл"]) {
+            return r("Searching your Mac…", "Mac'ingizdan qidiryapman…", "Ищу на Mac…", [Act("smart_find", ["query": raw])])
+        }
+        if has(toks, wOpen) && has(toks, ["movie", "film", "video", "kino", "фильм"]) {
+            return r("Looking for it…", "Qidiryapman…", "Ищу…", [Act("smart_find", ["query": raw, "open": true])])
+        }
         // documents: "open my physics essay document", "read this for me", "summarise this page"
         if has(toks, ["read"]) && has(toks, ["this", "it", "page", "document", "aloud", "me", "article", "pdf"]) && toks.count <= 6 && !has(toks, ["screen", "chat", "message"]) { return r("Reading.", "O'qiyapman.", "Читаю.", [Act("read_aloud")]) }
         if has(toks, ["summar", "summaris", "summariz", "xulosa", "кратко", "резюм"]) && toks.count <= 8 { return r("Let me look.", "Qarab ko'raman.", "Сейчас посмотрю.", [Act("look_screen")]) }

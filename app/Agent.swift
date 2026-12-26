@@ -336,7 +336,7 @@ final class Agent {
 
     // MARK: step-by-step loop: look, take ONE action, look again (no live video; the screen is read only when needed)
 
-    static let loopAllowed: Set<String> = ["open_file", "press", "set_value", "menu", "keys", "telegram_open", "click_text", "ax_click", "ax_type", "key", "scroll", "open_app", "open_url", "search_web", "set_volume", "media", "browser_open"]
+    static let loopAllowed: Set<String> = ["smart_find", "open_found", "open_file", "press", "set_value", "menu", "keys", "telegram_open", "click_text", "ax_click", "ax_type", "key", "scroll", "open_app", "open_url", "search_web", "set_volume", "media", "browser_open"]
 
     private func observe() -> String {
         if ProcessInfo.processInfo.environment["JIYAN_MOCK_LOOP"] != nil { return "STUB OBSERVATION" }
@@ -630,6 +630,7 @@ final class Agent {
         - {"type":"chess_best","play":bool?}  {"type":"chess_move","move":string}  {"type":"chess_calibrate"}   (chess on the screen: best move, play a spoken move, learn a board)
         - {"type":"research","topic":string}   (open a website and find requirements, application process and deadlines, e.g. "check the Blue Ocean competition requirements")
         - {"type":"email_draft","to":string,"subject":string,"body":string}   (opens a ready email in the mail app; never sends)  {"type":"email_check"}
+        - {"type":"smart_find","query":string,"open":bool?}   (finds files even when the name is unknown, by kind: a movie is a long, big video; songs, photos, documents)  {"type":"open_found","n":number}   (opens result n of the last search)
         - {"type":"open_file","query":string}   (opens a document from the Mac by name, e.g. "open my physics essay")  {"type":"read_aloud"}   (reads the front document or page aloud)
         - {"type":"take_photo"}   (takes a photo with the camera via Photo Booth)
         - {"type":"youtube_play","query":string}   (plays the first YouTube result)
