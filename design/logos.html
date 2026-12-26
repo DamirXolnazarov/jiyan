@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#ececec;font:15px -apple-system,sans-serif;color:#333}
+.row{display:flex;gap:56px;padding:56px;justify-content:center}
+.c{text-align:center}.c svg{width:300px;height:300px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+.small{display:flex;gap:18px;justify-content:center;margin-top:18px;align-items:center}.small svg{width:64px;height:64px;filter:none}.small .s32{width:32px;height:32px}.small .s16{width:16px;height:16px}
+.dark{background:#1e1e1e;color:#ddd}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <!-- macOS app icon shape: 824x824 squircle inside 1024 -->
+ <clipPath id="sq"><path d="M512 100c220 0 290 0 351 61s61 131 61 351 0 290-61 351-131 61-351 61-290 0-351-61-61-131-61-351 0-290 61-351 131-61 351-61z"/></clipPath>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a40"/><stop offset="1" stop-color="#123b2a"/></linearGradient>
+ <!-- A: J monogram with a listening ring -->
+ <g id="A"><rect width="1024" height="1024" fill="url(#bg)" clip-path="url(#sq)"/>
+  <circle cx="512" cy="512" r="250" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="22"/>
+  <path d="M590 300v250c0 96-62 160-150 160-62 0-108-28-134-74" fill="none" stroke="#fff" stroke-width="78" stroke-linecap="round"/>
+  <circle cx="590" cy="300" r="0" fill="#fff"/></g>
+ <!-- B: the orb (ring of ticks around a dot), same as the app -->
+ <g id="B"><rect width="1024" height="1024" fill="url(#bg)" clip-path="url(#sq)"/>
+  <g stroke="#fff" stroke-width="30" stroke-linecap="round">
+   <script>/* drawn below */</script></g>
+  <circle cx="512" cy="512" r="96" fill="#fff"/></g>
+ <!-- C: speech bubble whose tail is a J -->
+ <g id="C"><rect width="1024" height="1024" fill="url(#bg)" clip-path="url(#sq)"/>
+  <path d="M300 330h424a60 60 0 0 1 60 60v200a60 60 0 0 1-60 60H560" fill="none" stroke="#fff" stroke-width="56" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M480 650v40c0 70-46 116-112 116-44 0-78-20-96-52" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round"/>
+  <path d="M300 330a60 60 0 0 0-60 60v200a60 60 0 0 0 60 60h60" fill="none" stroke="#fff" stroke-width="56" stroke-linecap="round"/>
+  <g fill="#fff"><circle cx="420" cy="490" r="30"/><circle cx="512" cy="490" r="30"/><circle cx="604" cy="490" r="30"/></g></g>
+</defs></svg>
+<div class="row" id="big"></div><div class="row dark" id="dark"></div>
+<script>
+// ticks for option B
+const B=document.getElementById('B'),g=B.querySelector('g');let d='';
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r1=170,r2=i%2?220:250;const x1=512+Math.cos(a)*r1,y1=512+Math.sin(a)*r1,x2=512+Math.cos(a)*r2,y2=512+Math.sin(a)*r2;
+ const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);g.appendChild(l)}
+const names={A:"A · J with a listening ring",B:"B · The orb",C:"C · Speech bubble J"};
+for(const id of ['A','B','C']){
+ const use=s=>`<svg viewBox="0 0 1024 1024" class="${s}"><use href="#${id}"/></svg>`;
+ document.getElementById('big').innerHTML+=`<div class="c">${use('')}<div style="margin-top:12px">${names[id]}</div><div class="small">${use('')}${use('s32')}${use('s16')}</div></div>`;
+ document.getElementById('dark').innerHTML+=`<div class="c">${use('')}</div>`;}
+</script>

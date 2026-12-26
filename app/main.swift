@@ -93,18 +93,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         m.addItem(withTitle: "Quit Jiyan", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         status.menu = m
     }
-    /// Menu-bar icon: Jiyan's orb (a ring of ticks around a dot); a slashed version when the microphone is muted.
+    /// Menu-bar icon: the logo's lowercase "j" with its dot; a slash through it when the microphone is muted.
     static func orbIcon(muted: Bool) -> NSImage {
-        let img = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { r in
-            let c = NSPoint(x: r.midX, y: r.midY)
+        let img = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
             NSColor.black.setStroke(); NSColor.black.setFill()
-            for i in 0..<16 {
-                let a = CGFloat(i) / 16 * .pi * 2, p = NSBezierPath()
-                p.move(to: NSPoint(x: c.x + cos(a) * 5.6, y: c.y + sin(a) * 5.6)); p.line(to: NSPoint(x: c.x + cos(a) * 8, y: c.y + sin(a) * 8))
-                p.lineWidth = 1.3; p.lineCapStyle = .round; p.stroke()
-            }
-            NSBezierPath(ovalIn: NSRect(x: c.x - 3.2, y: c.y - 3.2, width: 6.4, height: 6.4)).fill()
-            if muted { let p = NSBezierPath(); p.move(to: NSPoint(x: 2, y: 2)); p.line(to: NSPoint(x: 16, y: 16)); p.lineWidth = 1.8; p.stroke() }
+            let p = NSBezierPath()   // the logo's j, scaled from its 1024 grid (stem x 608, top 440, hook to x 372)
+            p.move(to: NSPoint(x: 10.7, y: 7.8)); p.line(to: NSPoint(x: 10.7, y: 11.1))
+            p.curve(to: NSPoint(x: 8.5, y: 13.4), controlPoint1: NSPoint(x: 10.7, y: 12.5), controlPoint2: NSPoint(x: 9.8, y: 13.4))
+            p.curve(to: NSPoint(x: 6.5, y: 12.4), controlPoint1: NSPoint(x: 7.6, y: 13.4), controlPoint2: NSPoint(x: 6.9, y: 13.0))
+            p.lineWidth = 1.9; p.lineCapStyle = .round; p.stroke()
+            NSBezierPath(ovalIn: NSRect(x: 9.6, y: 3.6, width: 2.2, height: 2.2)).fill()
+            if muted { let m = NSBezierPath(); m.move(to: NSPoint(x: 3, y: 3)); m.line(to: NSPoint(x: 15, y: 15)); m.lineWidth = 1.6; m.stroke() }
             return true
         }
         img.isTemplate = true   // follows the light/dark menu bar

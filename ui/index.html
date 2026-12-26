@@ -93,8 +93,7 @@ html body.mini #iorb{margin:-16px}
   border:.5px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.5);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:#e8e8e8}
 #setup .rail{background:#2b2b2b;padding:20px 10px;display:flex;flex-direction:column;gap:2px;border-right:.5px solid rgba(255,255,255,.08)}
 #setup .brandrow{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
-#setup .logo{width:30px;height:30px;border-radius:7px;background:#1f3a2c;position:relative;flex:none}
-#setup .logo:after{content:"";position:absolute;inset:8px;border-radius:50%;border:2px solid #4cc38a}
+#setup .logo{width:34px;height:34px;flex:none;margin:-2px}
 #setup .brandrow b{font-size:13px;font-weight:600}#setup .brandrow small{display:none}
 #setup .st{display:flex;gap:9px;align-items:center;padding:5px 8px;border-radius:6px;color:#d0d0d0;cursor:default}
 #setup .st.on{background:rgba(255,255,255,.1);color:#fff}
@@ -360,7 +359,7 @@ function drawSetup(){
    ${item("key","#636366",T3("Open at login","Kirishda ochish","Открывать при входе"),"",`<span class="tog${set.startAtLogin?" on":""}" id="slog"></span>`)}
    ${item("brain","#5e5ce6",T3("Assistant model","Yordamchi modeli","Модель"),T3("Claude uses your own account and is faster.","Claude o'z hisobingizdan foydalanadi.","Claude использует ваш аккаунт."),'<select id="sbr"><option value="local">'+T3("On this Mac","Shu Mac'da","На этом Mac")+'</option><option value="claude">Claude</option></select>')}</div>`];
  const rail=ST.map((n,i)=>`<div class="st${i===setupStep?" on":stepDone(i)?" done":""}" data-i="${i}"><i>${stepDone(i)&&i!==setupStep?"✓":i+1}</i>${stn(i)}</div>`).join("");
- $("setupBody").innerHTML=`<div class="win"><div class="rail"><div class="brandrow"><div class="logo"></div><b>Jiyan</b></div>${rail}<div class="foot">${T3("You can run setup again from Settings.","Sozlashni Sozlamalardan qayta ishga tushirish mumkin.","Настройку можно повторить в Настройках.")}</div></div>
+ $("setupBody").innerHTML=`<div class="win"><div class="rail"><div class="brandrow"><img class="logo" src="jiyan-logo.svg" alt=""><b>Jiyan</b></div>${rail}<div class="foot">${T3("You can run setup again from Settings.","Sozlashni Sozlamalardan qayta ishga tushirish mumkin.","Настройку можно повторить в Настройках.")}</div></div>
   <div class="main"><div class="body">${pages[setupStep]}</div><div class="nav">${setupStep>0?`<button id="sb">${T3("Back","Orqaga","Назад")}</button>`:""}<span class="sp"></span><button class="ghost" id="sl">${T3("Skip","O'tkazib yuborish","Пропустить")}</button><button class="go" id="sn">${setupStep<6?T3("Continue","Davom etish","Продолжить"):T3("Done","Tayyor","Готово")}</button></div></div></div>`;
  document.querySelectorAll("#setup .st").forEach(e=>e.onclick=()=>{setupStep=+e.dataset.i;drawSetup()});
  document.querySelectorAll("#setup [data-a]").forEach(b=>b.onclick=()=>send({setup:b.dataset.a}));

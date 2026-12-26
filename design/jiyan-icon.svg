@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Jiyan app icon: a lowercase j whose dot is Jiyan listening. macOS icon grid: 824 px squircle in a 1024 canvas. -->
+  <defs>
+    <clipPath id="sq"><path d="M512 100c220 0 290 0 351 61s61 131 61 351 0 290-61 351-131 61-351 61-290 0-351-61-61-131-61-351 0-290 61-351 131-61 351-61z"/></clipPath>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset="1" stop-color="#efece3"/></linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#paper)" clip-path="url(#sq)"/>
+  <g transform="translate(48 0)">
+    <path d="M560 440v190c0 80-52 130-126 130-50 0-88-22-110-56" fill="none" stroke="#173d2d" stroke-width="88" stroke-linecap="round"/>
+    <circle cx="560" cy="300" r="62" fill="#2fb171"/>
+  </g>
+</svg>

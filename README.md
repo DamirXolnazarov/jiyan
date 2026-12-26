@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/icon.png" width="128" alt="Jiyan icon: a lowercase j with a green dot"></p>
+
 # Jiyan
 
 A voice agent for the Mac that understands **Uzbek** (also mixed with Russian), English and Russian. It runs on your Mac, for free, by default.

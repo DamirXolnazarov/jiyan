@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#ececec;font:15px -apple-system,sans-serif;color:#333}
+.row{display:flex;gap:56px;padding:48px 56px;justify-content:center}
+.c{text-align:center}.c svg{width:280px;height:280px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+.small{display:flex;gap:18px;justify-content:center;margin-top:16px;align-items:center}.small svg{width:64px;height:64px;filter:none}.small .s32{width:32px;height:32px}.small .s16{width:16px;height:16px}
+.dark{background:#1e1e1e}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <clipPath id="sq"><path d="M512 100c220 0 290 0 351 61s61 131 61 351 0 290-61 351-131 61-351 61-290 0-351-61-61-131-61-351 0-290 61-351 131-61 351-61z"/></clipPath>
+ <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5e43"/><stop offset="1" stop-color="#113726"/></linearGradient>
+ <!-- 1: centred J inside an open ring (the gap = listening) -->
+ <g id="A1"><rect width="1024" height="1024" fill="url(#bg)" clip-path="url(#sq)"/>
+  <path d="M 700 330 A 270 270 0 1 1 330 330" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="26" stroke-linecap="round"/>
+  <path d="M572 330v230c0 84-54 140-130 140-52 0-92-24-114-62" fill="none" stroke="#fff" stroke-width="84" stroke-linecap="round"/></g>
+ <!-- 2: J with three sound bars rising from its top -->
+ <g id="A2"><rect width="1024" height="1024" fill="url(#bg)" clip-path="url(#sq)"/>
+  <path d="M560 390v190c0 84-54 140-130 140-52 0-92-24-114-62" fill="none" stroke="#fff" stroke-width="84" stroke-linecap="round"/>
+  <g stroke="#7fe0ae" stroke-width="44" stroke-linecap="round"><path d="M560 300v0"/><path d="M660 330v120"/><path d="M750 290v200"/></g></g>
+ <!-- 3: voice bars arranged into a J -->
+ <g id="A3"><rect width="1024" height="1024" fill="url(#bg)" clip-path="url(#sq)"/>
+  <g stroke="#fff" stroke-width="54" stroke-linecap="round"><path d="M640 300v330"/><path d="M540 380v220"/><path d="M440 560v90"/><path d="M340 600v40"/></g>
+  <path d="M640 630c0 70-60 110-150 110-70 0-120-25-150-60" fill="none" stroke="#fff" stroke-width="54" stroke-linecap="round"/></g>
+</defs></svg>
+<div class="row" id="big"></div><div class="row dark" id="dark"></div>
+<script>
+const names={A1:"1 · J in an open ring",A2:"2 · J with sound bars",A3:"3 · Sound bars forming a J"};
+for(const id of ['A1','A2','A3']){
+ const use=s=>`<svg viewBox="0 0 1024 1024" class="${s}"><use href="#${id}"/></svg>`;
+ document.getElementById('big').innerHTML+=`<div class="c">${use('')}<div style="margin-top:12px">${names[id]}</div><div class="small">${use('')}${use('s32')}${use('s16')}</div></div>`;
+ document.getElementById('dark').innerHTML+=`<div class="c">${use('')}</div>`;}
+</script>

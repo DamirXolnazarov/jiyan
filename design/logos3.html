@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#ececec;font:15px -apple-system,sans-serif;color:#333}
+.row{display:flex;gap:44px;padding:44px 40px 30px;justify-content:center}
+.c{text-align:center}.c svg{width:250px;height:250px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18))}
+.small{display:flex;gap:14px;justify-content:center;margin-top:14px;align-items:center}.small svg{width:56px;height:56px;filter:none}.small .s32{width:32px;height:32px}.small .s16{width:16px;height:16px}
+.word{font:600 44px -apple-system;letter-spacing:-.5px;color:#14392a;margin-top:8px}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <clipPath id="sq"><path d="M512 100c220 0 290 0 351 61s61 131 61 351 0 290-61 351-131 61-351 61-290 0-351-61-61-131-61-351 0-290 61-351 131-61 351-61z"/></clipPath>
+ <!-- D: light icon, lowercase "j" where the dot is a green voice dot -->
+ <g id="D"><rect width="1024" height="1024" fill="#f7f5ef" clip-path="url(#sq)"/>
+  <path d="M560 440v190c0 80-52 130-126 130-50 0-88-22-110-56" fill="none" stroke="#173d2d" stroke-width="88" stroke-linecap="round"/>
+  <circle cx="560" cy="300" r="62" fill="#2fb171"/></g>
+ <!-- E: Uzbek geometric: an 8-point star (girih) with a J cut through it -->
+ <g id="E"><rect width="1024" height="1024" fill="#173d2d" clip-path="url(#sq)"/>
+  <g transform="translate(512 512)"><rect x="-230" y="-230" width="460" height="460" rx="30" fill="#1f5a41"/><rect x="-230" y="-230" width="460" height="460" rx="30" fill="#1f5a41" transform="rotate(45)"/></g>
+  <path d="M575 330v220c0 82-54 134-130 134-52 0-90-22-112-58" fill="none" stroke="#f2c14e" stroke-width="80" stroke-linecap="round"/></g>
+ <!-- F: blue-ink ikat-style diamond chain with a white J -->
+ <g id="F"><rect width="1024" height="1024" fill="#1b2b5e" clip-path="url(#sq)"/>
+  <g fill="none" stroke="#e7553b" stroke-width="34" stroke-linejoin="round"><path d="M512 170l140 170-140 170-140-170z"/><path d="M512 510l140 170-140 170-140-170z" opacity=".9"/></g>
+  <path d="M600 300v260c0 90-58 150-140 150-56 0-98-26-122-66" fill="none" stroke="#fff" stroke-width="74" stroke-linecap="round"/></g>
+</defs></svg>
+<div class="row" id="big"></div>
+<script>
+const names={D:["4 · Light, lowercase j","the dot is Jiyan listening"],E:["5 · Uzbek star (girih)","8-point star from Uzbek tilework, gold J"],F:["6 · Ikat colours","diamond motif from Uzbek ikat fabric"]};
+for(const id of ['D','E','F']){
+ const use=s=>`<svg viewBox="0 0 1024 1024" class="${s}"><use href="#${id}"/></svg>`;
+ document.getElementById('big').innerHTML+=`<div class="c">${use('')}<div style="margin-top:10px"><b>${names[id][0]}</b><br><span style="color:#777">${names[id][1]}</span></div><div class="small">${use('')}${use('s32')}${use('s16')}</div></div>`;}
+</script>
