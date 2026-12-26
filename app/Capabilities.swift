@@ -329,6 +329,16 @@ enum Capabilities {
             if x.dry { print("DRY telegram_search \(name)"); return nil }
             x.onUI?("island"); return telegramOpenChat(name)
         }
+        Executor.register("message_open_chat", confirm: true, describe: { "Send in the chat that's open in Telegram: “\($0.s("text") ?? "")”" }) { a, x in
+            let text = a.s("text") ?? ""; guard !text.isEmpty else { return nil }
+            if x.dry { print("DRY message_open_chat \(text)"); return nil }
+            guard trusted else { return needAX }
+            guard let tg = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "ru.keepcoder.Telegram" }) else { return "(Telegram isn't open)" }
+            x.onUI?("island"); tg.activate(); Thread.sleep(forTimeInterval: 0.5)
+            NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
+            press(9, .maskCommand); Thread.sleep(forTimeInterval: 0.4); press(36); Thread.sleep(forTimeInterval: 0.9)
+            return telegramTexts().contains(where: { $0.contains(text.prefix(30)) }) ? "Sent." : "(I pressed send. Check the chat to be sure it went to the right person.)"
+        }
         Executor.register("telegram_message", confirm: true, describe: { a in
             let c = contact(cleanName(a.s("to") ?? ""))
             let who = c.map { "@" + $0.user + ($0.name.map { " (\($0))" } ?? "") } ?? "“\(cleanName(a.s("to") ?? ""))” (I will search Telegram for them and check the chat name before sending)"

@@ -136,6 +136,13 @@ final class Agent {
             let who = String(m.1).replacingOccurrences(of: "^(?:the|a|my|chat|for) ", with: "", options: .regularExpression).replacingOccurrences(of: " (?:on|in) telegram$", with: "", options: .regularExpression)
             finish(acts: [Act("telegram_open", ["name": who])], say: L("Looking for \(who) in Telegram.", "Telegramda \(who) qidirilmoqda.", "Ищу \(who) в Telegram.", lang), voice: nil, quick: true, untrusted: false, userText: text, lang: lang, completion: completion); return
         }
+        // "the chat is open, message them: …": send in the chat that's already open, don't search again
+        if Capabilities.frontApp()?.bundleIdentifier == "ru.keepcoder.Telegram" || Capabilities.lastExternal?.bundleIdentifier == "ru.keepcoder.Telegram",
+           let m = text.firstMatch(of: /(?i)(?:message|send|tell|text|write|reply)(?: to)?(?: them| him| her| it| this chat| back)?(?: that| saying| this)?[:,]?\s+(.+)$/),
+           !lowT.contains(" on telegram to "), lowT.range(of: "\\b(them|him|her|back|chat is open|opened the chat|this chat|reply)\\b", options: .regularExpression) != nil {
+            let body = String(m.1).trimmingCharacters(in: CharacterSet(charactersIn: " \"“”'"))
+            finish(acts: [Act("message_open_chat", ["text": body])], say: "", voice: nil, quick: false, untrusted: false, userText: text, lang: lang, completion: completion); return
+        }
         // 1) the whole sentence is a known command (exact match, ported from Opensky): instant
         if let ex = ExactCommands.match(text) {
             if let sp = ex.special { onSpecial?(sp); completion(Reply(ex.display, quick: true)); return }
@@ -612,6 +619,7 @@ final class Agent {
         - {"type":"key","name":"copy|paste|cut|undo|redo|save|select_all|new_tab|close_tab|close_window|refresh|back|forward|screenshot|next_tab|prev_tab|minimize|fullscreen|zoom_in|zoom_out|top|bottom|new_window|find|mission_control|lock"}  {"type":"scroll","dir":"up|down"}
         - {"type":"remind","minutes":number,"text":string}
         - {"type":"find_file","query":string}   {"type":"rename_file","path":string,"new_name":string}   (rename asks for a click)
+        - {"type":"message_open_chat","text":string}   (send a message in the Telegram chat that is already open; use when the user says the chat is open or says "message them/him/her")
         - {"type":"telegram_open","name":string}   (opens that chat from the chat list)   {"type":"telegram_message","to":"username","text":string}   (sending asks for a click. "to" is the person's name as the user said it, or a username from PROFILE.contacts; Jiyan searches Telegram and checks the chat name before sending)
         - {"type":"browser_tabs"}  {"type":"browser_open","url":string}  {"type":"browser_read"}  {"type":"browser_fill","fields":[{"label":string,"value":string}]}   (fill never submits)
         - {"type":"ax_list"}  {"type":"ax_click","title":string}  {"type":"click_text","text":string}  {"type":"ax_type","text":string}

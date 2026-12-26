@@ -71,21 +71,16 @@ select,.sw{background:rgba(255,255,255,.06);border:1px solid var(--line);color:v
 /* island */
 #isl{display:none}
 body.island .app,body.island #bg,body.island .sheet{display:none!important}
-body.island #isl{display:block;position:fixed;left:50%;top:12px;transform:translateX(-50%);width:420px}
-#isl .pill{position:relative;display:flex;align-items:center;gap:8px;height:72px;padding:0 12px 0 4px;border-radius:40px;background:rgba(3,10,6,.94);border:1px solid rgba(110,231,168,.45);box-shadow:0 0 14px rgba(110,231,168,.28),0 0 2px rgba(160,255,205,.5) inset;cursor:pointer;font-size:13.5px}
-#isl .ig{position:absolute;left:-10px;top:-8px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(110,231,168,.35),transparent 70%);filter:blur(12px);pointer-events:none}
-#iorb{width:96px;height:96px;margin:-12px 0 -12px -12px;flex:none;position:relative}
-#itxt{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:relative}
-#isl .x{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);position:relative;flex:none}
-#isl #istop{border-color:rgba(255,122,138,.6);color:var(--bad)}
+body.island #isl{display:block;position:fixed;left:0;right:0;top:0;height:100%}
+
+
+
+
+
+
 body.island #confirm{position:fixed;top:98px;left:50%;transform:translateX(-50%);width:420px;bottom:auto}
 body.island #progress{position:fixed;top:98px;left:50%;transform:translateX(-50%);width:420px}
 body.island #confirm[style*="block"]~#progress{top:auto;bottom:4px}
-/* mini: just the orb, with a glow that fades out well inside the window */
-html body.mini #isl{width:64px;top:14px}
-html body.mini #isl .pill{width:64px;height:64px;padding:0;gap:0;justify-content:center;border-radius:50%;box-shadow:0 0 16px 2px rgba(110,231,168,.35),0 0 2px rgba(160,255,205,.6) inset}
-html body.mini #itxt,html body.mini #isl .x,html body.mini #isl .ig{display:none}
-html body.mini #iorb{margin:-16px}
 
 /* first-run setup: plain macOS look (System Settings style): neutral greys, grouped rows, one accent, no glow */
 #setup{padding:0;background:rgba(0,0,0,.55)}
@@ -126,11 +121,28 @@ html body.mini #iorb{margin:-16px}
 #setup .nav button{border-radius:6px;padding:5px 14px;font:inherit;font-size:13px;background:#3a3a3a;color:#e8e8e8;border:.5px solid rgba(255,255,255,.12)}
 #setup .nav .go{background:#3a8f63;color:#fff;border-color:transparent}#setup .nav .ghost{background:none;border-color:transparent;color:#bdbdbd}
 #setup .kbd{display:inline-block;padding:0 5px;border-radius:4px;background:#3a3a3a;border:.5px solid rgba(255,255,255,.15);font-size:12px}
+/* island: a small black drop that drips out of the camera notch, then becomes its own pill */
+#isl .goo{position:absolute;left:50%;top:0;width:320px;height:120px;margin-left:-160px;filter:url(#goo);pointer-events:none}
+#isl .notch{position:absolute;left:50%;top:-20px;width:150px;height:20px;margin-left:-75px;border-radius:0 0 14px 14px;background:#000}
+#isl .blob{position:absolute;left:50%;top:-34px;width:34px;height:34px;margin-left:-17px;border-radius:17px;background:#000}
+#isl .pill{position:absolute;left:50%;top:44px;width:244px;height:38px;margin-left:-122px;display:flex;align-items:center;gap:6px;padding:0 8px 0 2px;color:#eef;font:12.5px/1.2 -apple-system,sans-serif;opacity:0;cursor:pointer}
+#isl.shown .pill{opacity:1;transition:opacity .18s .05s}
+#iorb{width:44px;height:44px;margin:-3px -4px -3px -2px;flex:none}
+#itxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e8f2ec}
+#isl .x{width:20px;height:20px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#bbb;font-size:9px;flex:none;display:grid;place-items:center}
+#isl .x:hover{background:rgba(255,255,255,.2);color:#fff}
+#isl #istop{color:#ff8a95;display:none}#isl.busy #istop{display:grid}
+body.island #confirm{position:fixed;top:92px;left:50%;transform:translateX(-50%);width:330px;bottom:auto;background:#111;border:1px solid #333;box-shadow:0 12px 30px rgba(0,0,0,.45);font-size:13px}
+body.island #progress{position:fixed;top:92px;left:50%;transform:translateX(-50%);width:330px;background:#111;border:1px solid #333;font-size:12.5px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
 <canvas id="bg"></canvas>
 
-<div id="isl"><div class="pill" id="pill"><div class="ig"></div><canvas id="iorb"></canvas><div id="itxt"></div><button class="x" id="istop" title="Stop">■</button><button class="x" id="ix" title="Close">✕</button></div></div>
+<div id="isl">
+ <svg width="0" height="0" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
+ <div class="goo"><div class="notch"></div><div class="blob" id="blob"></div></div>
+ <div class="pill" id="pill"><canvas id="iorb"></canvas><div id="itxt"></div><button class="x" id="istop" title="Stop">■</button><button class="x" id="ix" title="Close">✕</button></div>
+</div>
 
 <div class="app nowidgets" id="app">
   <div class="topbar">
@@ -213,7 +225,7 @@ const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
 // ---------- state ----------
 let state="idle",target=0,amp=0,spin=0,active=true,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,flash=0,typer;
 const labels={idle:"ready",listening:"listening",thinking:"thinking",doing:"doing",confirm:"confirm",success:"success",error:"error",stopped:"stopped",speaking:"speaking"};
-function setState(s){state=s;const l=t(labels[s]||"ready");$("stateLabel").textContent=l;if(document.body.classList.contains("island")&&!["idle"].includes(s))$("itxt").textContent=l;
+function setState(s){state=s;$("isl").classList.toggle("busy",["listening","thinking","doing","speaking"].includes(s));const l=t(labels[s]||"ready");$("stateLabel").textContent=l;if(document.body.classList.contains("island")&&!["idle"].includes(s))$("itxt").textContent=l;
   $("stateLabel").style.color=s==="error"?"var(--bad)":s==="confirm"?"var(--warn)":s==="doing"?"var(--blue)":s==="stopped"?"#8a9a92":"var(--mut)"}
 function say(txt,u,type){const m=document.createElement("div");m.className="m"+(u?" u":"");
   if(type&&!reduce){clearInterval(typer);let i=0;m.textContent="";typer=setInterval(()=>{i=Math.min(txt.length,i+3);m.textContent=txt.slice(0,i);$("itxt").textContent=txt.slice(0,i);if(i>=txt.length)clearInterval(typer)},22)}
@@ -224,7 +236,8 @@ const isErr=s=>/couldn't|can't|need .*permission|failed|didn't|not found|never|x
 // ---------- native -> page ----------
 window.jiyan=Object.assign(window.jiyan||{},{
   setState:s=>setState(s),setLevel:v=>{target=v},setBands:a=>{live=performance.now();bandT=a},
-  setMode:m=>{const i=m==="island"||m==="mini";document.documentElement.classList.toggle("island",i);document.body.classList.toggle("island",i);document.body.classList.toggle("mini",m==="mini");setTimeout(osize,30);if(m==="island")fitIsland()},
+  setMode:m=>{const i=m==="island"||m==="mini";const was=document.body.classList.contains("island");document.documentElement.classList.toggle("island",i);document.body.classList.toggle("island",i);setTimeout(osize,30);if(i&&!was)dripIn();if(i)fitIsland()},
+  dripOut:()=>dripOut(),
   setActive:a=>{active=a;if(a)requestAnimationFrame(orbFrame)},
   setMuted:m=>{D.muted=m;paintTop()},
   user:txt=>say(txt,1),
@@ -276,7 +289,28 @@ addEventListener("keydown",e=>{
 function showProgress(p){const el=$("progress");el.style.display="block";setState(p.state==="running"?"doing":p.state==="done"?"success":"stopped");
   el.innerHTML=p.lines.map(()=>"<div></div>").join("");[...el.children].forEach((e,i)=>{e.textContent=(i<p.step?"✓ ":i===p.step&&p.state==="running"?"▶ ":"· ")+p.lines[i];e.className=i<p.step?"ok":i===p.step&&p.state==="running"?"cur":""});
   if(p.state!=="running")setTimeout(()=>{el.style.display="none";fitIsland()},2500);fitIsland()}
-function fitIsland(){if(!native||!document.body.classList.contains("island")||document.body.classList.contains("mini"))return;setTimeout(()=>{const h=Math.ceil(document.body.scrollHeight||0);const need=98-$("isl").offsetHeight+$("isl").offsetHeight+($("confirm").style.display==="block"?$("confirm").offsetHeight+30:0)+($("progress").style.display==="block"?$("progress").offsetHeight+20:0)+50;send({islandHeight:Math.max(100,need)})},30)}
+// the drop: notch -> drip -> detach -> stretch into a pill (and the reverse when it leaves)
+const reduceAnim=()=>reduce;
+function dripIn(){const b=$("blob"),isl=$("isl");isl.classList.remove("shown");
+ if(reduceAnim()){b.style.cssText="top:44px;width:244px;height:38px;margin-left:-122px;border-radius:19px";isl.classList.add("shown");return}
+ b.getAnimations().forEach(a=>a.cancel());
+ b.animate([{top:"-34px",width:"34px",height:"34px",marginLeft:"-17px",borderRadius:"17px"},
+            {top:"6px",width:"30px",height:"40px",marginLeft:"-15px",borderRadius:"15px",offset:.35},
+            {top:"40px",width:"38px",height:"38px",marginLeft:"-19px",borderRadius:"19px",offset:.6},
+            {top:"44px",width:"244px",height:"38px",marginLeft:"-122px",borderRadius:"19px"}],
+           {duration:620,easing:"cubic-bezier(.3,1.25,.5,1)",fill:"forwards"});
+ setTimeout(()=>isl.classList.add("shown"),430)
+ setTimeout(()=>{b.getAnimations().forEach(a=>a.cancel());b.style.cssText="top:44px;width:244px;height:38px;margin-left:-122px;border-radius:19px"},640)}   // end state even if the animation was throttled
+function dripOut(){const b=$("blob"),isl=$("isl");isl.classList.remove("shown");
+ if(reduceAnim())return;
+ b.getAnimations().forEach(a=>a.cancel());
+ b.animate([{top:"44px",width:"244px",height:"38px",marginLeft:"-122px",borderRadius:"19px"},
+            {top:"40px",width:"38px",height:"38px",marginLeft:"-19px",borderRadius:"19px",offset:.4},
+            {top:"6px",width:"30px",height:"40px",marginLeft:"-15px",borderRadius:"15px",offset:.75},
+            {top:"-34px",width:"34px",height:"34px",marginLeft:"-17px",borderRadius:"17px"}],
+           {duration:480,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"});
+ setTimeout(()=>{b.style.cssText=""},500)}
+function fitIsland(){if(!native||!document.body.classList.contains("island")||document.body.classList.contains("mini"))return;setTimeout(()=>{const h=Math.ceil(document.body.scrollHeight||0);const need=96+($("confirm").style.display==="block"?$("confirm").offsetHeight+30:0)+($("progress").style.display==="block"?$("progress").offsetHeight+20:0)+50;send({islandHeight:Math.max(110,need)})},30)}
 
 // ---------- controls ----------
 $("in").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.value.trim())return;const q=e.target.value;say(q,1);e.target.value="";setState("thinking");
@@ -399,7 +433,7 @@ function orbFrame(ts){
  const sim=native?0:state==="listening"?(.45+.35*Math.sin(t*2.3)*Math.sin(t*.9+1)):state==="speaking"?(.5+.4*Math.sin(t*3.1)):0;
  for(let j=0;j<32;j++){const tv=fake?Math.abs(sim)*(1-j/45)*(.55+.45*Math.sin(t*3+j*.8)):bandT[j];bandS[j]+=(tv-bandS[j])*(tv>bandS[j]?.55:.14)}
  const lvl=fake?Math.abs(sim):target,goal=(cfg[state]||.08)*.35+lvl*1.15;amp+=(goal-amp)*(goal>amp?.4:.1);spin+=reduce?0:(["thinking","doing"].includes(state)?.018:.003);
- if(document.body.classList.contains("island")){ix.setTransform(dpr,0,0,dpr,0,0);ix.clearRect(0,0,iw,ih);drawOrb(ix,iw,ih,Math.min(iw,ih)*.2,t,3,1.6)}
+ if(document.body.classList.contains("island")){ix.setTransform(dpr,0,0,dpr,0,0);ix.clearRect(0,0,iw,ih);drawOrb(ix,iw,ih,Math.min(iw,ih)*.22,t,4,1.2)}
  else{ox.setTransform(dpr,0,0,dpr,0,0);ox.clearRect(0,0,ow,oh);drawOrb(ox,ow,oh,Math.min(ow,oh)*.27,t,1,2)}
  requestAnimationFrame(orbFrame)}
 requestAnimationFrame(orbFrame);
@@ -417,7 +451,7 @@ setState("idle");render();send({ready:1});
 if(!native){const h=location.hash;
  if(h.includes("widgets")){D={settings:{language:"uz",widgets:true,localOnly:true,onboarded:true},today:[{id:"a",title:"Fizika varag'ini tugatish"},{id:"b",title:"Ingliz tili insho"}],deadlines:[["JAN 10","Adabiyot inshosi"],["JAN 15","Kimyo imtihoni"]],projects:["Fan ko'rgazmasi robot","Maktab gazetasi"],system:{cpu:12,ram:41,ssd:13},muted:false,setup:{}};render()}
  else{D={settings:{language:h.includes("ru")?"ru":h.includes("en")?"en":"uz",widgets:false,localOnly:true,onboarded:!h.includes("setup")},muted:false,setup:{mic:"granted",accessibility:false,screen:false,notifications:"ask",sttMulti:true,llm:false}};lang=D.settings.language;render()}
- if(h.includes("mini"))jiyan.setMode("mini");else if(h.includes("island"))jiyan.setMode("island");
+ if(h.includes("island"))jiyan.setMode("island");
  if(h.includes("confirm")){say("Telegram: tasdiqlash kerak",0);showConfirm({id:"x",lines:["Send on Telegram to @example_mom_user (Mom): “I will be late”"],dest:null})}
  if(h.includes("settings"))openSettings();
  if(h.includes("setup")){const m=h.match(/setup(\d)/);if(m)setupStep=+m[1];D.setup={mic:"granted",accessibility:false,screen:true,notifications:"ask",sttMulti:true,llm:false,chip:"Apple M4",ramGB:16};maybeSetup()}

@@ -65,13 +65,13 @@ final class UIHost: NSObject, WKScriptMessageHandler {
     enum Mode { case full, island, mini }   // mini: a small orb that stays at the top so Jiyan never just vanishes
     private(set) var mode = Mode.full
     private var busy = false, conversation = true, closeAfterReply = false, muted = false
-    private var islandHeight: CGFloat = 100
+    private var islandHeight: CGFloat = 110
     private var uzNotice = false
     private var idleHide: DispatchWorkItem?
     /// The island leaves 12 s after the last thing it said, so it never sits in your way.
     private func armIdleHide() {
         idleHide?.cancel()
-        let w = DispatchWorkItem { [weak self] in if let self, self.mode == .island, !self.busy, self.agent.pending == nil { self.recorder.cancel(); self.js("jiyan.setState('idle')"); self.setMode(.mini) } }   // shrink to the small orb instead of vanishing
+        let w = DispatchWorkItem { [weak self] in if let self, self.mode == .island, !self.busy, self.agent.pending == nil { self.recorder.cancel(); self.js("jiyan.setState('idle')"); self.hide() } }   // back up into the notch
         idleHide = w; DispatchQueue.main.asyncAfter(deadline: .now() + 12, execute: w)
     }
     private var pendingShown = Date.distantPast
@@ -97,7 +97,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         // clicking another app while the full screen is up shrinks Jiyan out of the way
         NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in
             guard let self, self.mode == .full, self.window.isVisible, self.agent.pending == nil else { return }
-            self.recorder.cancel(); self.setMode(.mini)
+            self.recorder.cancel(); self.setMode(.island); self.armIdleHide()
         }
         let res = Bundle.main.resourceURL!.appendingPathComponent("ui")
         web.loadFileURL(res.appendingPathComponent("index.html"), allowingReadAccessTo: res)
@@ -106,8 +106,8 @@ final class UIHost: NSObject, WKScriptMessageHandler {
     // MARK: window modes
 
     private var islandFrame: NSRect {
-        let v = NSScreen.main!.visibleFrame, w: CGFloat = 450
-        return NSRect(x: v.midX - w / 2, y: v.maxY - islandHeight + 22, width: w, height: islandHeight)
+        let f = NSScreen.main!.frame, w: CGFloat = 380   // flush with the top of the screen, so the drop comes out of the camera notch
+        return NSRect(x: f.midX - w / 2, y: f.maxY - islandHeight, width: w, height: islandHeight)
     }
 
     private var miniFrame: NSRect { let v = NSScreen.main!.visibleFrame; return NSRect(x: v.midX - 46, y: v.maxY - 100 + 22, width: 92, height: 100) }   // just the orb and its glow, so it never covers what you click
@@ -117,7 +117,8 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         mode = m
         window.allowKey = (m == .full)
         window.isOpaque = (m == .full); window.backgroundColor = m == .full ? .black : .clear; window.hasShadow = (m == .full)
-        window.setFrame(m == .full ? NSScreen.main!.visibleFrame : m == .mini ? miniFrame : islandFrame, display: true)
+        window.level = m == .full ? .floating : .statusBar   // the island sits over the menu bar, under the notch
+        window.setFrame(m == .full ? NSScreen.main!.visibleFrame : islandFrame, display: true)
         js("jiyan.setMode('\(m == .full ? "full" : m == .mini ? "mini" : "island")')")
         if m == .mini {
             if Settings.shared.d.wakeEnabled && !muted { startWake() }
@@ -255,7 +256,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         guard let b = m.body as? [String: Any] else { return }
         if b["ready"] != nil { pushData() }
         if b["close"] != nil { hide() }
-        if b["expand"] != nil { islandHeight = 100; setMode(.full) }   // clicking the orb or the pill opens the full screen
+        if b["expand"] != nil { islandHeight = 110; setMode(.full) }   // clicking the orb or the pill opens the full screen
         if b["stop"] != nil { stopAll() }
         if b["mute"] != nil { setMuted(!muted) }
         if let h = b["islandHeight"] as? Double, mode == .island { islandHeight = CGFloat(h); window.setFrame(islandFrame, display: true) }   // never in mini
@@ -265,11 +266,11 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         // Confirmation only counts as a real click or key press in the page (isTrusted), after the card has been visible a moment.
         if let id = b["confirm"] as? String {
             guard b["trusted"] as? Bool == true, Date().timeIntervalSince(pendingShown) > 0.6 else { jlog("confirm ignored (untrusted or too fast)"); return }
-            islandHeight = 100; if mode == .island { window.setFrame(islandFrame, display: true) }
+            islandHeight = 110; if mode == .island { window.setFrame(islandFrame, display: true) }
             busy = true; js("jiyan.setState('thinking')")
             agent.confirm(id) { [weak self] r in self?.deliver(r) }
         }
-        if b["cancel"] != nil { agent.cancelPending(); islandHeight = 100; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
+        if b["cancel"] != nil { agent.cancelPending(); islandHeight = 110; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
         if let s = b["set"] as? [String: Any] { applySettings(s) }
         if let a = b["setup"] as? String { Setup.handle(a, host: self) }
     }
