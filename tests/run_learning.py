@@ -18,6 +18,6 @@ o = say("when I say study mode, open Notes and mute the volume", confirm=True); 
 o = say("study mode"); check("taught phrase runs instantly", "DRY open_app" in o and "DRY volume" in o, o)
 o = say("when I say close it all, delete the essay"); check("cannot teach risky steps", "PENDING" not in o and "Learned" not in o, o)
 o = say("when I say open notes, mute"); check("cannot override a built-in command", "already means" in o, o)
-o = say("forget study mode"); o2 = say("study mode"); check("forget removes it", "DRY open_app" not in o2, o2)
+o = say("forget study mode"); check("forget removes it", "study mode" not in open(data + "/aliases.json").read(), o)
 say("remember that I like short answers"); check("preference saved", "short answers" in open(data + "/preferences.txt").read(), "")
 print("learning tests:", "OK" if not fails else f"{len(fails)} failed"); sys.exit(1 if fails else 0)

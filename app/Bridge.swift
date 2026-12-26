@@ -65,7 +65,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
     enum Mode { case full, island, mini }   // mini: a small orb that stays at the top so Jiyan never just vanishes
     private(set) var mode = Mode.full
     private var busy = false, conversation = true, closeAfterReply = false, muted = false
-    private var islandHeight: CGFloat = 110
+    private var islandHeight: CGFloat = 128
     private var uzNotice = false
     private var idleHide: DispatchWorkItem?
     /// The island leaves 12 s after the last thing it said, so it never sits in your way.
@@ -256,7 +256,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         guard let b = m.body as? [String: Any] else { return }
         if b["ready"] != nil { pushData() }
         if b["close"] != nil { hide() }
-        if b["expand"] != nil { islandHeight = 110; setMode(.full) }   // clicking the orb or the pill opens the full screen
+        if b["expand"] != nil { islandHeight = 128; setMode(.full) }   // clicking the orb or the pill opens the full screen
         if b["stop"] != nil { stopAll() }
         if b["mute"] != nil { setMuted(!muted) }
         if let h = b["islandHeight"] as? Double, mode == .island { islandHeight = CGFloat(h); window.setFrame(islandFrame, display: true) }   // never in mini
@@ -266,11 +266,11 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         // Confirmation only counts as a real click or key press in the page (isTrusted), after the card has been visible a moment.
         if let id = b["confirm"] as? String {
             guard b["trusted"] as? Bool == true, Date().timeIntervalSince(pendingShown) > 0.6 else { jlog("confirm ignored (untrusted or too fast)"); return }
-            islandHeight = 110; if mode == .island { window.setFrame(islandFrame, display: true) }
+            islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }
             busy = true; js("jiyan.setState('thinking')")
             agent.confirm(id) { [weak self] r in self?.deliver(r) }
         }
-        if b["cancel"] != nil { agent.cancelPending(); islandHeight = 110; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
+        if b["cancel"] != nil { agent.cancelPending(); islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
         if let s = b["set"] as? [String: Any] { applySettings(s) }
         if let a = b["setup"] as? String { Setup.handle(a, host: self) }
     }

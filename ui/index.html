@@ -125,6 +125,8 @@ body.island #confirm[style*="block"]~#progress{top:auto;bottom:4px}
 #isl .goo{position:absolute;left:50%;top:0;width:320px;height:120px;margin-left:-160px;filter:url(#goo);pointer-events:none}
 #isl .notch{position:absolute;left:50%;top:-20px;width:150px;height:20px;margin-left:-75px;border-radius:0 0 14px 14px;background:#000}
 #isl .blob{position:absolute;left:50%;top:-34px;width:34px;height:34px;margin-left:-17px;border-radius:17px;background:#000}
+#isl .glow{position:absolute;left:50%;top:44px;width:244px;height:38px;margin-left:-122px;border-radius:19px;opacity:0;box-shadow:0 0 18px 3px rgba(110,231,168,.55),0 0 40px 8px rgba(47,158,107,.28);transition:opacity .35s}
+#isl.shown .glow{opacity:1}#isl.busy.shown .glow{animation:gl 1.6s ease-in-out infinite}@keyframes gl{50%{box-shadow:0 0 24px 5px rgba(110,231,168,.7),0 0 46px 10px rgba(47,158,107,.35)}}
 #isl .pill{position:absolute;left:50%;top:44px;width:244px;height:38px;margin-left:-122px;display:flex;align-items:center;gap:6px;padding:0 8px 0 2px;color:#eef;font:12.5px/1.2 -apple-system,sans-serif;opacity:0;cursor:pointer}
 #isl.shown .pill{opacity:1;transition:opacity .18s .05s}
 #iorb{width:44px;height:44px;margin:-3px -4px -3px -2px;flex:none}
@@ -140,7 +142,7 @@ body.island #progress{position:fixed;top:92px;left:50%;transform:translateX(-50%
 
 <div id="isl">
  <svg width="0" height="0" style="position:absolute"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></svg>
- <div class="goo"><div class="notch"></div><div class="blob" id="blob"></div></div>
+ <div class="glow" id="glow"></div><div class="goo"><div class="notch"></div><div class="blob" id="blob"></div></div>
  <div class="pill" id="pill"><canvas id="iorb"></canvas><div id="itxt"></div><button class="x" id="istop" title="Stop">■</button><button class="x" id="ix" title="Close">✕</button></div>
 </div>
 
@@ -310,7 +312,7 @@ function dripOut(){const b=$("blob"),isl=$("isl");isl.classList.remove("shown");
             {top:"-34px",width:"34px",height:"34px",marginLeft:"-17px",borderRadius:"17px"}],
            {duration:480,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"});
  setTimeout(()=>{b.style.cssText=""},500)}
-function fitIsland(){if(!native||!document.body.classList.contains("island")||document.body.classList.contains("mini"))return;setTimeout(()=>{const h=Math.ceil(document.body.scrollHeight||0);const need=96+($("confirm").style.display==="block"?$("confirm").offsetHeight+30:0)+($("progress").style.display==="block"?$("progress").offsetHeight+20:0)+50;send({islandHeight:Math.max(110,need)})},30)}
+function fitIsland(){if(!native||!document.body.classList.contains("island")||document.body.classList.contains("mini"))return;setTimeout(()=>{const h=Math.ceil(document.body.scrollHeight||0);const need=96+($("confirm").style.display==="block"?$("confirm").offsetHeight+30:0)+($("progress").style.display==="block"?$("progress").offsetHeight+20:0)+50;send({islandHeight:Math.max(128,need)})},30)}
 
 // ---------- controls ----------
 $("in").addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.value.trim())return;const q=e.target.value;say(q,1);e.target.value="";setState("thinking");
@@ -452,6 +454,7 @@ if(!native){const h=location.hash;
  if(h.includes("widgets")){D={settings:{language:"uz",widgets:true,localOnly:true,onboarded:true},today:[{id:"a",title:"Fizika varag'ini tugatish"},{id:"b",title:"Ingliz tili insho"}],deadlines:[["JAN 10","Adabiyot inshosi"],["JAN 15","Kimyo imtihoni"]],projects:["Fan ko'rgazmasi robot","Maktab gazetasi"],system:{cpu:12,ram:41,ssd:13},muted:false,setup:{}};render()}
  else{D={settings:{language:h.includes("ru")?"ru":h.includes("en")?"en":"uz",widgets:false,localOnly:true,onboarded:!h.includes("setup")},muted:false,setup:{mic:"granted",accessibility:false,screen:false,notifications:"ask",sttMulti:true,llm:false}};lang=D.settings.language;render()}
  if(h.includes("island"))jiyan.setMode("island");
+ if(h.includes("shown")){$("blob").style.cssText="top:44px;width:244px;height:38px;margin-left:-122px;border-radius:19px";$("isl").classList.add("shown")}
  if(h.includes("confirm")){say("Telegram: tasdiqlash kerak",0);showConfirm({id:"x",lines:["Send on Telegram to @example_mom_user (Mom): “I will be late”"],dest:null})}
  if(h.includes("settings"))openSettings();
  if(h.includes("setup")){const m=h.match(/setup(\d)/);if(m)setupStep=+m[1];D.setup={mic:"granted",accessibility:false,screen:true,notifications:"ask",sttMulti:true,llm:false,chip:"Apple M4",ramGB:16};maybeSetup()}
