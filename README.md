@@ -2,9 +2,20 @@
 
 # Jiyan
 
-A voice agent for the Mac that understands **Uzbek** (also mixed with Russian), English and Russian. It runs on your Mac, for free, by default.
+A voice assistant for the Mac, for people whose work is scattered across tabs and apps. It speaks **English**, **Uzbek** and **Russian**, and runs on your Mac, for free, by default.
 
-Hold **Option+Space**, say what you want, let go. Jiyan opens apps and sites, manages your tasks and deadlines, reads what is on your screen, fills in web forms (it never submits them), sets reminders, and can message a Telegram contact you have saved, after you click to confirm.
+Hold **Option+Space** (or clap twice, or say "Jiyan"), say what you want, let go.
+
+**What it does**
+- **Your day:** the first time you open it each day it tells you what is overdue, what is due this week and what is on your list. Say "good morning" any time.
+- **Tasks, deadlines, applications, reflections:** "add deadline Science fair on March 3", "what's due this week". Reminders before each deadline.
+- **Finds files even when you don't know the name:** "find the Hail Mary movie" finds a 2-hour video in Downloads; "search for my business textbook" shows it in Finder and asks if it should open it.
+- **Controls your Mac:** opens and closes apps, folders and sites, presses buttons, types, scrolls, takes a photo, plays a YouTube video.
+- **Reads for you:** your screen, a document, a web page. Researches a competition or program and pulls out the deadlines and steps.
+- **Email outreach:** counts unread mail and replies to your cold emails (through Apple Mail), reminds you of follow-ups, and can have ChatGPT (in your Chrome) write the next batch, saved as drafts. It never sends.
+- **Telegram:** opens a chat and writes a message after you click to confirm.
+- **Chess:** reads the board on Lichess or Chess.com and tells you the best move (Stockfish).
+- **Learns you:** "when I say study mode, open Notion and close Telegram". The screen shows the commands you use most.
 
 > Status: pre-release, built for one person first. See `docs/REPORT.md` for exactly what works, what is untested and what is blocked.
 
@@ -17,7 +28,7 @@ Hold **Option+Space**, say what you want, let go. Jiyan opens apps and sites, ma
 
 ## Privacy
 
-Local-only mode is on by default: voice, screen and text stay on the Mac. Turning on the online brain or the online voice is a separate switch, and before a screenshot or page text is sent anywhere, Jiyan shows it to you and names the destination. A **Stop** button and the global hotkey **Control+Option+Command+.** cancel everything at once. The menu bar shows when the microphone is muted, and muting really stops the audio engine.
+Local-only mode is on by default: voice, screen and text stay on the Mac. Turning on the online brain or the online voice is a separate switch, and before a screenshot or page text is sent anywhere, Jiyan shows it to you and names the destination. The only thing Jiyan sends on its own is a daily update check: it downloads a small `latest.json` from this repository's newest GitHub release, with no ID and nothing about you or your usage (GitHub counts the download, which tells the author roughly how many copies are in use). Turn it off in Settings → "Check for updates". A **Stop** button and the global hotkey **Control+Option+Command+.** cancel everything at once. The menu bar shows when the microphone is muted, and muting really stops the audio engine.
 
 ## Requirements
 

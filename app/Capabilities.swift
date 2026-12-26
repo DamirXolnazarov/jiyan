@@ -7,6 +7,7 @@ import UserNotifications
 enum Capabilities {
     static var lastExternal: NSRunningApplication?
     static var lastFound: [String] = []   // results of the last file search, for "open number 2"
+    static var foundAt = Date.distantPast
     static weak var agent: Agent?
 
     static func registerAll(agent a: Agent) {
@@ -379,6 +380,26 @@ enum Capabilities {
             let found = r.out.split(separator: "\n").filter { !$0.contains("/Library/") }.prefix(5)
             return found.isEmpty ? "(no files named “\(q)”)" : "Found: " + found.joined(separator: "; ")
         }
+        Executor.register("email_summary", describe: { _ in "Check your email and cold-email replies" }) { _, x in
+            if x.dry { print("DRY email_summary"); return nil }
+            if Outreach.load().isEmpty { _ = Outreach.importLog() }
+            return Outreach.sync() ?? "(I can't read Mail yet. Allow Jiyan to control Mail when macOS asks, and make sure your Gmail is added in Mail.)"
+        }
+        Executor.register("chatgpt_batch", confirm: true, describe: { a in
+            let n = (a.args["count"] as? Int) ?? 10
+            return "Send your outreach prompt and the next \(n) contacts (names, emails, research areas) to ChatGPT in Chrome, then save the emails it writes as drafts in Mail. Nothing is sent." }) { a, x in
+            let n = min(25, max(1, (a.args["count"] as? Int) ?? 10))
+            let people = Outreach.nextContacts(n)
+            guard !people.isEmpty else { return "(There are no un-emailed contacts left. Put a CSV of contacts in Jiyan's outreach folder: \(Outreach.folder.path))" }
+            if x.dry { print("DRY chatgpt_batch \(people.count)"); return nil }
+            x.onUI?("island")
+            let template = (try? String(contentsOf: Outreach.promptURL, encoding: .utf8)) ?? Outreach.defaultPrompt
+            let list = people.map { "- \($0["name"] ?? ""), \($0["title"] ?? ""), \($0["university"] ?? ""), \($0["email"] ?? ""): \($0["research_area"] ?? "")" }.joined(separator: "\n")
+            guard let emails = Outreach.chatgpt(template + "\n" + list, progress: { _ in }) else { return "(ChatGPT didn't give me the emails in the format I asked for. Check the ChatGPT tab; you can copy them from there.)" }
+            var saved = 0
+            for e in emails { if let to = e["to"], let subj = e["subject"], let body = e["body"], Outreach.draft(to: to, subject: subj, body: body) { saved += 1 } }
+            return "ChatGPT wrote \(emails.count) emails; \(saved) are saved as drafts in Mail. Review them and press Send yourself."
+        }
         Executor.register("smart_find", describe: { "Find “\($0.s("query") ?? "")” on your Mac" }) { a, x in
             let q = a.s("query") ?? ""; if q.isEmpty { return nil }
             let hits = SmartFind.search(q)
@@ -388,7 +409,8 @@ enum Capabilities {
                 if !x.dry { x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: hits[0].path)) }
                 return "Opened \(URL(fileURLWithPath: hits[0].path).lastPathComponent)."
             }
-            return "Here's what I found:\n" + hits.enumerated().map { SmartFind.describe($0.element, $0.offset + 1) }.joined(separator: "\n") + "\nSay “open number 1” (or 2, 3…)."
+            if !x.dry { DispatchQueue.main.async { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: hits[0].path)]) } }   // show it in Finder
+            return "I found \(URL(fileURLWithPath: hits[0].path).lastPathComponent)\(hits.count > 1 ? " and \(hits.count - 1) other match\(hits.count == 2 ? "" : "es")" : ""). Should I open it?"
         }
         Executor.register("open_found", describe: { "Open result number \($0.args["n"] ?? "?")" }) { a, x in
             let n = (a.args["n"] as? Int) ?? 1
@@ -402,7 +424,8 @@ enum Capabilities {
             guard let path = findDocument(q) else {
                 let hits = SmartFind.search(q); Capabilities.lastFound = hits.map { $0.path }
                 if hits.isEmpty { return "(I couldn't find a file like “\(q)”)" }
-                return "No file has exactly that name. Closest matches:\n" + hits.enumerated().map { SmartFind.describe($0.element, $0.offset + 1) }.joined(separator: "\n") + "\nSay “open number 1” (or 2, 3…)."
+                if !x.dry { DispatchQueue.main.async { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: hits[0].path)]) } }
+                return "No file has exactly that name. The closest is \(URL(fileURLWithPath: hits[0].path).lastPathComponent). Should I open it?"
             }
             if x.dry { print("DRY open_file \(path)"); return nil }
             x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: path)); return "Opened \(URL(fileURLWithPath: path).lastPathComponent)."
@@ -458,8 +481,7 @@ enum Capabilities {
         Executor.register("quit_app", describe: { "Quit the app “\($0.s("name") ?? "")”" }) { a, x in
             let want = Executor.normalizeName(a.s("name") ?? "")
             guard !want.isEmpty else { return nil }
-            let apps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier }
-            guard let app = apps.first(where: { let n = Executor.normalizeName($0.localizedName ?? ""); return n == want || n.hasPrefix(want) || (want.count >= 5 && editDistance(n, want) <= 1) }) else { return "(\(a.s("name") ?? "that app") isn't open)" }
+            guard let app = Executor.runningApp(want) else { let n = a.s("name") ?? "that app"; return "(\(n.prefix(1).uppercased() + n.dropFirst()) isn't open)" }
             if x.dry { print("DRY quit_app \(app.localizedName ?? "")"); return nil }
             app.terminate(); return nil   // a normal quit: the app still asks about unsaved work
         }

@@ -101,6 +101,19 @@ final class Router {
             if topic.count >= 3 { return r("Looking it up: \(topic).", "Qidiryapman: \(topic).", "Ищу: \(topic).", [Act("research", ["topic": topic])]) }
         }
 
+        // email: "check my email", "any replies to my cold emails", "write the next batch of 10 emails with ChatGPT"
+        if has(toks, ["email", "emails", "mail", "inbox", "pochta", "почт", "письм"]) {
+            if has(toks, ["batch", "write", "draft", "chatgpt", "new", "next"]) && (has(toks, ["batch", "chatgpt"]) || has(toks, ["next"])) {
+                let n = toks.compactMap { Int($0) }.first ?? 10
+                return r("Preparing the next batch.", "Keyingi to'plam tayyorlanmoqda.", "Готовлю следующую партию.", [Act("chatgpt_batch", ["count": n])])
+            }
+            if has(toks, ["check", "any", "replies", "reply", "replied", "unread", "new", "how", "outreach", "tekshir", "проверь"]) { return r("Checking your email…", "Pochtangizni tekshiryapman…", "Проверяю почту…", [Act("email_summary")]) }
+        }
+        // "yes, open it" right after a search
+        if !Capabilities.lastFound.isEmpty, Date().timeIntervalSince(Capabilities.foundAt) < 180,
+           ["yes", "yes open it", "open it", "open", "yeah", "yep", "sure", "ha", "ha och", "och", "да", "открой", "yes please", "ok open it", "okay open it"].contains(text) {
+            return r("Opening it.", "Ochilmoqda.", "Открываю.", [Act("open_found", ["n": 1])])
+        }
         // "open number 2" / "the first one" after a file search
         if !Capabilities.lastFound.isEmpty, let m = text.firstMatch(of: /^(?:open )?(?:number |the |result )?(1|2|3|4|5|one|two|three|four|five|first|second|third|fourth|fifth)(?: one| result)?$/) {
             let map = ["one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5]
@@ -108,7 +121,7 @@ final class Router {
             return r("Opening it.", "Ochilmoqda.", "Открываю.", [Act("open_found", ["n": n])])
         }
         // smart file search: "find the Project Hail Mary movie", "where is my physics essay"
-        if has(toks, ["find", "where", "search", "look", "qayerda", "где", "найди"]) && has(toks, ["movie", "film", "video", "song", "music", "photo", "picture", "file", "document", "pdf", "essay", "presentation", "spreadsheet", "downloaded", "kino", "fayl", "фильм", "файл"]) {
+        if has(toks, ["find", "where", "search", "look", "qayerda", "где", "найди"]) && (has(toks, ["movie", "film", "video", "song", "music", "photo", "picture", "file", "files", "document", "pdf", "essay", "presentation", "slides", "spreadsheet", "downloaded", "textbook", "book", "notes", "worksheet", "homework", "assignment", "kino", "fayl", "kitob", "фильм", "файл", "учебник"]) || (has(toks, ["my", "mening", "мой", "мою"]) && !has(toks, ["phone", "iphone", "keys", "location", "email", "emails", "mail"]))) {
             return r("Searching your Mac…", "Mac'ingizdan qidiryapman…", "Ищу на Mac…", [Act("smart_find", ["query": raw])])
         }
         if has(toks, wOpen) && has(toks, ["movie", "film", "video", "kino", "фильм"]) {
@@ -230,13 +243,14 @@ final class Router {
             var target = toks.filter { t in !skip.contains(t) && !["close", "quit", "yop", "закрой"].contains(where: { t.hasPrefix($0) }) }
             if var last = target.last { for suf in ["ni", "ga"] where last.count > suf.count + 2 && last.hasSuffix(suf) { last = String(last.dropLast(suf.count)); break }; if !target.isEmpty { target[target.count - 1] = last } }
             let name = target.joined(separator: " ")
+            if !name.isEmpty, let run = Executor.runningApp(name), let n = run.localizedName { return r("Closing \(n).", "\(n) yopilmoqda.", "Закрываю \(n).", [Act("quit_app", ["name": n])]) }
             if !name.isEmpty, Executor.findApp(name) != nil { return r("Closing \(name).", "\(name) yopilmoqda.", "Закрываю \(name).", [Act("quit_app", ["name": name])]) }
         }
 
         // jiyan window
         if has(toks, ["dashboard", "panel", "панель", "bosh"]) && has(toks, ["ko'rsat", "korsat", "show", "open", "och", "покажи", "открой"]) { return r("Dashboard.", "Panel.", "Панель.", [Act("ui", ["mode": "full"])]) }
         if has(toks, ["kichik", "kichray", "minimi", "island", "свери", "compact"]) { return r("Minimised.", "Kichraytirildi.", "Свёрнуто.", [Act("ui", ["mode": "island"])]) }
-        if toks.count <= 3, has(toks, wClose), exact(toks, ["jiyan", "window", "oyna", "yop", "close", "hide", "yashir", "закрой", "скрой"]) , !has(toks, ["varaq", "tab", "вкладк"]) { return r("Bye.", "Xayr.", "Пока.", [Act("ui", ["mode": "hide"])]) }
+        if toks.count <= 3, has(toks, wClose), toks.allSatisfy({ ["jiyan", "window", "oyna", "yop", "close", "hide", "yashir", "закрой", "скрой", "the", "yourself", "it"].contains($0) }), !has(toks, ["varaq", "tab", "вкладк"]) { return r("Bye.", "Xayr.", "Пока.", [Act("ui", ["mode": "hide"])]) }
 
         // timers / reminders: "remind me in 10 minutes to X", "10 daqiqadan keyin eslat X"
         if has(toks, ["eslat", "remind", "напомни", "timer", "taymer", "таймер"]), let n = toks.compactMap({ Int($0) }).first, has(toks, ["daqiqa", "minute", "min", "минут", "soat", "hour", "час"]) {

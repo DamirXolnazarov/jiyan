@@ -53,6 +53,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #confirm .btns{display:flex;gap:10px;margin-top:12px}
 #confirm button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-weight:600}
 #confirm #okBtn{background:var(--warn);color:#1a1100;border-color:var(--warn)}
+#choices{display:none;position:fixed;left:50%;top:92px;transform:translateX(-50%);width:340px;background:#111;border:1px solid #333;border-radius:12px;padding:8px;z-index:21;box-shadow:0 12px 30px rgba(0,0,0,.45);font:13px -apple-system,sans-serif}
+#choices .it{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px}#choices .it:hover{background:rgba(255,255,255,.06)}#choices .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#eee}#choices .wh{color:#888;font-size:11.5px}
+#choices button{border:0;border-radius:6px;padding:4px 10px;background:#3a3a3a;color:#eee;font:inherit;font-size:12px}#choices .it:first-child button{background:#3a8f63;color:#fff}#choices .cl{display:block;margin:4px auto 0;background:none;color:#999}
+body:not(.island) #choices{top:auto;bottom:16vh}
 #progress{display:none;position:fixed;left:50%;top:9vh;transform:translateX(-50%);width:min(480px,90vw);background:rgba(8,14,10,.95);border:1px solid var(--line);border-radius:14px;padding:12px 16px;z-index:15}
 #progress div{padding:3px 0;color:var(--mut)}#progress .cur{color:var(--blue)}#progress .ok{color:var(--g)}
 /* settings + setup */
@@ -170,6 +174,7 @@ body.island #progress{position:fixed;top:92px;left:50%;transform:translateX(-50%
 
 <div id="confirm"><h3 id="cTitle"></h3><ul id="cLines"></ul><div class="dest" id="cDest"></div><pre id="cPrev"></pre><div class="btns"><button id="noBtn"></button><button id="okBtn"></button></div></div>
 <div id="progress"></div>
+<div id="choices"></div>
 
 <div class="sheet" id="settings"><div class="in"><h1 id="sTitle"></h1><div id="sBody"></div><div style="margin-top:20px"><button class="btn" id="sClose"></button></div></div></div>
 <div class="sheet" id="setup"><div id="setupBody"></div></div>
@@ -248,6 +253,10 @@ window.jiyan=Object.assign(window.jiyan||{},{
   notice:txt=>say(txt,0),
   stopped:()=>{setState("stopped");hideConfirm();$("progress").style.display="none";setTimeout(()=>setState("idle"),1400)},
   confirm:c=>showConfirm(c),
+  choices:c=>{const el=$("choices");el.innerHTML=c.items.map((x,i)=>`<div class="it"><div class="nm"></div><span class="wh"></span><button data-n="${i}">Open</button></div>`).join("")+'<button class="cl">Not now</button>';
+    [...el.querySelectorAll(".it")].forEach((r,i)=>{r.querySelector(".nm").textContent=c.items[i].name;r.querySelector(".wh").textContent=c.items[i].where});
+    el.querySelectorAll("[data-n]").forEach(b=>b.onclick=e=>{if(!e.isTrusted)return;el.style.display="none";send({openFound:+b.dataset.n})});
+    el.querySelector(".cl").onclick=()=>{el.style.display="none";send({cancel:1})};el.style.display="block";setState("confirm")},
   progress:p=>showProgress(p),
   setupProgress:p=>setupProgress(p),
   setData:d=>{D=d;lang=(d.settings&&d.settings.language)||"uz";document.documentElement.lang=lang;reduce=!!d.reduceMotion||matchMedia("(prefers-reduced-motion: reduce)").matches;render();maybeSetup()}
@@ -341,6 +350,7 @@ function openSettings(){const s=D.settings||{};lang=s.language||lang;$("sTitle")
    row(t("wakeWords"),t("wakeWordsD"),`<input id="ww" value="${(s.wakeWords||["jiyan"]).join(", ")}" style="width:190px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 10px;font:inherit">`)+
    row(t("clap"),"",sw("clapEnabled",s.clapEnabled))+
    row(t("login"),"",sw("startAtLogin",s.startAtLogin))+
+   row(lang==="uz"?"Yangilanishlarni tekshirish":lang==="ru"?"Проверять обновления":"Check for updates",lang==="uz"?"Kuniga bir marta GitHub'dan so'raydi. Siz haqingizda hech narsa yuborilmaydi":lang==="ru"?"Раз в день спрашивает GitHub. О вас ничего не отправляется":"Once a day, asks GitHub for a newer version. Nothing about you is sent",sw("checkUpdates",s.checkUpdates))+
    row(lang==="uz"?"Ertalabki xulosa":lang==="ru"?"Утренняя сводка":"Morning briefing",lang==="uz"?"Kunning birinchi ochilishida kunni aytib beradi":lang==="ru"?"При первом открытии за день рассказывает о дне":"The first time you open Jiyan each day, it reads out your day",sw("morningBriefing",s.morningBriefing))+
    row(t("widgets"),"",sw("widgets",s.widgets))+
    `<p class="hint" style="margin-top:14px">${t("privacy")}</p><div style="margin-top:14px"><button class="btn ghost" id="rerun">Run setup again</button></div>`;

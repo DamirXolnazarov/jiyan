@@ -13,7 +13,8 @@ enum SmartFind {
         (["photo", "picture", "image", "screenshot", "rasm", "фото"], "public.image", ["jpg", "jpeg", "png", "heic", "gif"]),
         (["presentation", "slides", "deck", "taqdimot", "презентац"], "public.presentation", ["key", "ppt", "pptx"]),
         (["spreadsheet", "sheet", "excel", "table", "jadval", "таблиц"], "public.spreadsheet", ["xls", "xlsx", "numbers", "csv"]),
-        (["document", "pdf", "essay", "doc", "report", "letter", "hujjat", "документ"], "public.content", ["pdf", "doc", "docx", "pages", "txt", "rtf", "md"]),
+        (["textbook", "book", "kitob", "учебник", "книг"], "public.content", ["pdf", "epub", "djvu", "mobi"]),
+        (["document", "pdf", "essay", "doc", "report", "letter", "notes", "hujjat", "документ"], "public.content", ["pdf", "doc", "docx", "pages", "txt", "rtf", "md"]),
     ]
     static let filler: Set<String> = ["the", "a", "an", "my", "file", "find", "search", "for", "where", "is", "open", "it", "that", "i", "have", "downloaded", "called", "named", "on", "mac", "me", "please", "show", "can", "you", "of"]
 
@@ -38,7 +39,7 @@ enum SmartFind {
             let matched = nameWords.filter { w in parts.contains { $0 == w || ($0.count >= 4 && w.count >= 4 && editDistance($0, w) <= 1) || $0.hasPrefix(w) } }
             sc += nameWords.isEmpty ? 0 : Double(matched.count) / Double(nameWords.count) * 3
             if initials.count >= 2, parts.contains(where: { $0 == initials }) || name.hasPrefix(initials) { sc += 2.5 }
-            if let k = kind, k.exts.contains(URL(fileURLWithPath: p).pathExtension.lowercased()) { sc += 0.8 }
+            if let k = kind, k.exts.contains(URL(fileURLWithPath: p).pathExtension.lowercased()) { sc += 0.8; if k.words[0] == "textbook", size(p) > 8_000_000 { sc += 0.7 } }
             if sc > (hits[p]?.score ?? -1) { hits[p] = Hit(path: p, score: sc, size: 0, duration: nil, why: matched.isEmpty ? why : "name matches “\(matched.joined(separator: " "))”") }
         }
         // 1) by name: each word, and the initials

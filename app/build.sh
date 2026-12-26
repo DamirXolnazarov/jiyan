@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 APP=build/Jiyan.app
 rm -rf build && mkdir -p $APP/Contents/MacOS
-swiftc -O -enable-bare-slash-regex main.swift Clap.swift Tracker.swift Core.swift Executor.swift Router.swift Agent.swift Capabilities.swift STT.swift LocalTTS.swift Setup.swift Bridge.swift Voice.swift Chess.swift Research.swift KelpieDriver.swift ExactCommands.swift SmartFind.swift -o $APP/Contents/MacOS/Jiyan
+swiftc -O -enable-bare-slash-regex main.swift Clap.swift Tracker.swift Core.swift Executor.swift Router.swift Agent.swift Capabilities.swift STT.swift LocalTTS.swift Setup.swift Bridge.swift Voice.swift Chess.swift Research.swift KelpieDriver.swift ExactCommands.swift SmartFind.swift Outreach.swift Update.swift -o $APP/Contents/MacOS/Jiyan
 mkdir -p $APP/Contents/Resources/bin && cp -R ../ui $APP/Contents/Resources/ui
 cp ../design/Jiyan.icns $APP/Contents/Resources/Jiyan.icns
 # Kelpie driver (Apache-2.0): built from vendor/compare/Kelpie/native/driver-macos
@@ -18,7 +18,8 @@ cat > $APP/Contents/Info.plist <<P
 <key>CFBundleExecutable</key><string>Jiyan</string>
 <key>CFBundleIconFile</key><string>Jiyan</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>0.1</string>
+<key>CFBundleVersion</key><string>0.2.0</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
 <key>LSUIElement</key><true/>
 <key>NSSupportsAutomaticTermination</key><false/>
 <key>NSSupportsSuddenTermination</key><false/>

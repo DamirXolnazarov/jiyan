@@ -119,8 +119,16 @@ final class Executor {
         guard !want.isEmpty else { return nil }
         let dirs = ["/Applications", "/System/Applications", "/System/Applications/Utilities", NSHomeDirectory() + "/Applications", "/Applications/Utilities"]
         var best: (Int, String)?
+        // apps can sit one folder down too ("Adobe Acrobat DC/Adobe Acrobat.app")
+        var all: [(String, String)] = []
         for d in dirs {
-            for f in (try? FileManager.default.contentsOfDirectory(atPath: d)) ?? [] where f.hasSuffix(".app") {
+            for f in (try? FileManager.default.contentsOfDirectory(atPath: d)) ?? [] {
+                if f.hasSuffix(".app") { all.append((d, f)) }
+                else if d == "/Applications", !f.hasPrefix(".") { for g in (try? FileManager.default.contentsOfDirectory(atPath: d + "/" + f)) ?? [] where g.hasSuffix(".app") && !g.lowercased().contains("uninstall") { all.append((d + "/" + f, g)) } }
+            }
+        }
+        do {
+            for (d, f) in all {
                 let n = normalizeName(String(f.dropLast(4)))
                 var score = n == want ? 4 : n.hasPrefix(want) ? 3 : (want.count >= 4 && n.contains(want)) ? 2 : 0
                 // speech recognition spells names loosely ("notyon" for Notion): allow a small edit distance on longer names
@@ -129,6 +137,14 @@ final class Executor {
             }
         }
         return best?.1
+    }
+    /// A running app whose name fits what was said ("adobe" -> Adobe Acrobat).
+    static func runningApp(_ name: String) -> NSRunningApplication? {
+        let want = normalizeName(name); guard want.count >= 2 else { return nil }
+        let apps = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier }
+        return apps.first { normalizeName($0.localizedName ?? "") == want }
+            ?? apps.first { normalizeName($0.localizedName ?? "").hasPrefix(want) }
+            ?? apps.first { let n = normalizeName($0.localizedName ?? ""); return (want.count >= 4 && n.contains(want)) || (want.count >= 5 && editDistance(n, want) <= 1) }
     }
     static func normalizeName(_ s: String) -> String { s.lowercased().filter { $0.isLetter || $0.isNumber } }
 }

@@ -161,7 +161,14 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in if self?.window.isVisible == true, self?.busy == false { self?.listen() } }
     }
-    func briefing() { let b = Briefing.text(tracker: tracker, name: (loadProfile()["name"] as? String) ?? ""); deliver(Reply(b.display, spoken: b.spoken)) }
+    func briefing() {
+        let b = Briefing.text(tracker: tracker, name: (loadProfile()["name"] as? String) ?? ""); deliver(Reply(b.display, spoken: b.spoken))
+        DispatchQueue.global().async { [weak self] in   // then the email part (reading Mail takes a few seconds)
+            if Outreach.load().isEmpty { _ = Outreach.importLog() }
+            guard let m = Outreach.sync() else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self?.js("jiyan.reply(\(self?.quote(m) ?? "\"\""))") }
+        }
+    }
     func showIsland() { wake.stop(); wwake.stop(); pushData(); setMode(.island) }
     func hide() {
         recorder.cancel(); speaker.stop(); busy = false; closeAfterReply = false; mode = .full
@@ -239,6 +246,12 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         pushData()
         if !r.display.isEmpty { js("jiyan.reply(\(quote(r.display)))") }   // text never waits for audio
         if let p = r.pending { showConfirm(p); busy = false; return }
+        if !r.choices.isEmpty {   // search results: a card with Open buttons, and the pill stays until you choose
+            idleHide?.cancel()
+            islandHeight = CGFloat(150 + min(5, r.choices.count) * 34); if mode == .island { window.setFrame(islandFrame, display: true) }
+            let items = r.choices.prefix(5).map { p -> [String: Any] in ["name": URL(fileURLWithPath: p).lastPathComponent, "where": URL(fileURLWithPath: p).deletingLastPathComponent().lastPathComponent] }
+            json("jiyan.choices", ["items": Array(items)])
+        }
         let next: () -> Void = { [weak self] in
             guard let self else { return }
             self.busy = false
@@ -280,6 +293,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
             busy = true; js("jiyan.setState('thinking')")
             agent.confirm(id) { [weak self] r in self?.deliver(r) }
         }
+        if let n = b["openFound"] as? Int { islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }; agent.handle("open number \(n + 1)") { [weak self] r in self?.deliver(r) } }
         if b["cancel"] != nil { agent.cancelPending(); islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
         if let s = b["set"] as? [String: Any] { applySettings(s) }
         if let a = b["setup"] as? String { Setup.handle(a, host: self) }
@@ -303,6 +317,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
             case "sttModel": d.sttModel = v as? String ?? d.sttModel
             case "wakeWords": d.wakeWords = (v as? [String]) ?? d.wakeWords
             case "morningBriefing": d.morningBriefing = v as? Bool ?? d.morningBriefing
+            case "checkUpdates": d.checkUpdates = v as? Bool ?? d.checkUpdates
             default: break
             }
         }

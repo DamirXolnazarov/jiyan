@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var activity: NSObjectProtocol?
     private var muteItem: NSMenuItem!
 
+    @objc func openUpdate() { if let u = Update.available { NSWorkspace.shared.open(u.url) } }
     func applicationWillTerminate(_ n: Notification) { LocalSTT.shared.shutdown(); jlog("terminating (applicationWillTerminate)") }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
 
@@ -31,6 +32,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         host = UIHost(tracker: tracker)
         buildMenu()
+        Update.schedule { [weak self] in
+            guard let self, let u = Update.available, let menu = self.status.menu else { return }
+            let item = NSMenuItem(title: "Update to Jiyan \(u.version)…", action: #selector(AppDelegate.openUpdate), keyEquivalent: ""); item.target = self
+            menu.insertItem(item, at: 0)
+        }
         host.onMuteChanged = { [weak self] m in self?.muteItem.title = m ? "Unmute microphone" : "Mute microphone"; self?.status.button?.image = AppDelegate.orbIcon(muted: m); if m { self?.clap.pause() } else { self?.clap.resume() } }
 
         // summon: push-to-talk (default), double clap and wake word are options
@@ -120,6 +126,11 @@ let args = CommandLine.arguments
 func arg(_ i: Int) -> String? { args.count > i ? args[i] : nil }
 if let mode = arg(1), mode.hasPrefix("--"), let a2 = arg(2) {
     switch mode {
+    case "--outreach":   // --outreach import|sync|next
+        if a2 == "import" { print("imported", Outreach.importLog(), "of", Outreach.load().count) }
+        if a2 == "sync" { print(Outreach.sync() ?? "Mail not readable") }
+        if a2 == "next" { print(Outreach.nextContacts(5).map { $0["email"] ?? "" }) }
+        exit(0)
     case "--exact":   // exact-phrase commands only
         let r = ExactCommands.match(a2)
         print(r.map { "EXACT: " + ($0.acts.first.map { "\($0.type) \($0.args)" } ?? ($0.special ?? "")) } ?? "EXACT: none"); exit(0)

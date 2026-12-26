@@ -247,8 +247,14 @@ final class Agent {
         var notes = exec.run(now)
         if !now.isEmpty { lastActs = now }
         if !rejected.isEmpty { notes.append(L("I can't do that.", "Buni qila olmayman.", "Я этого не умею.", lang)) }
-        var reply = Reply(([say] + notes).filter { !$0.isEmpty }.joined(separator: " "),
-                          spoken: ([voice ?? say] + notes.filter { $0.count < 80 && !$0.hasPrefix("(") }).filter { !$0.isEmpty }.joined(separator: " "), quick: quick && notes.isEmpty)
+        let searched = now.contains { ["smart_find", "open_file"].contains($0.type) }
+        let notOpen = notes.count == 1 && notes[0].hasSuffix("isn't open)")   // "Closing X. (X isn't open)" -> "X isn't open."
+        if notOpen { notes[0] = String(notes[0].dropFirst().dropLast()) + "." }
+        let say = notOpen ? "" : say, voice: String? = notOpen ? "" : voice
+        var reply = Reply(([searched ? "" : say] + notes).filter { !$0.isEmpty }.joined(separator: " "),
+                          spoken: searched ? (notes.first.map { $0.hasPrefix("(") ? String($0.dropFirst().dropLast()) : $0.components(separatedBy: " and ").first! + ($0.hasSuffix("?") ? ". Should I open it?" : "") } ?? say)
+                                           : ([voice ?? say] + notes.filter { $0.count < 80 && !$0.hasPrefix("(") }).filter { !$0.isEmpty }.joined(separator: " "), quick: quick && notes.isEmpty)
+        if searched, !Capabilities.lastFound.isEmpty, notes.contains(where: { $0.hasSuffix("Should I open it?") }) { reply.choices = Capabilities.lastFound; Capabilities.foundAt = Date() }
         if !wait.isEmpty {
             let p = Pending(acts: wait, lines: wait.map { exec.describe($0) }, destination: nil)
             pending = p; reply.pending = p
@@ -630,6 +636,7 @@ final class Agent {
         - {"type":"chess_best","play":bool?}  {"type":"chess_move","move":string}  {"type":"chess_calibrate"}   (chess on the screen: best move, play a spoken move, learn a board)
         - {"type":"research","topic":string}   (open a website and find requirements, application process and deadlines, e.g. "check the Blue Ocean competition requirements")
         - {"type":"email_draft","to":string,"subject":string,"body":string}   (opens a ready email in the mail app; never sends)  {"type":"email_check"}
+        - {"type":"email_summary"}   (unread mail, replies to cold emails, follow-ups due)  {"type":"chatgpt_batch","count":number}   (ChatGPT in Chrome writes the next outreach emails; saved as Mail drafts, never sent)
         - {"type":"smart_find","query":string,"open":bool?}   (finds files even when the name is unknown, by kind: a movie is a long, big video; songs, photos, documents)  {"type":"open_found","n":number}   (opens result n of the last search)
         - {"type":"open_file","query":string}   (opens a document from the Mac by name, e.g. "open my physics essay")  {"type":"read_aloud"}   (reads the front document or page aloud)
         - {"type":"take_photo"}   (takes a photo with the camera via Photo Booth)

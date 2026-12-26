@@ -30,6 +30,7 @@ struct Reply {
     var spoken: String
     var quick = false            // short command: a sound or a few words, not a sentence
     var pending: Pending?
+    var choices: [String] = []      // file paths to pick from (search results)
     init(_ d: String, spoken: String? = nil, quick: Bool = false, pending: Pending? = nil) {
         display = d; self.spoken = spoken ?? d; self.quick = quick; self.pending = pending
     }
@@ -69,6 +70,7 @@ struct SettingsData: Codable {
     var onboarded = false
     var sttModel = "auto"          // auto | small | uz-small | uz-medium
     var localModel = "qwen3-vl:4b-instruct"
+    var checkUpdates = true         // once a day, asks GitHub whether a newer version exists
     var morningBriefing = true      // the first double clap (or open) of the day reads out the day
     var lastBriefing = ""           // yyyy-MM-dd of the last briefing
 }

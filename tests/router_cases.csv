@@ -135,3 +135,8 @@ Play Random Lo-Fi Music on YouTube,youtube_play
 play the music,media
 find the Project Hail Mary movie,smart_find
 where is my physics essay file,smart_find
+check my email,email_summary
+any replies to my cold emails,email_summary
+write the next batch of 10 emails with ChatGPT,chatgpt_batch
+search for my business textbook,smart_find
+find my physics notes,smart_find

@@ -89,6 +89,7 @@ enum ExactCommands {
         }
         if let m = t.firstMatch(of: /^(?:please )?(?:close|quit|exit) (?:the |my )?(.+?)(?: app| application)?$/) {
             let name = appName(String(m.1)), app = programs[name] ?? name
+            if let run = Executor.runningApp(app) { return done("Closing \(run.localizedName ?? app).", [Act("quit_app", ["name": run.localizedName ?? app])]) }
             if Executor.findApp(app) != nil { return done("Closing \(app).", [Act("quit_app", ["name": app])]) }
         }
         return nil
