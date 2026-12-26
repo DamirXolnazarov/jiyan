@@ -22,6 +22,18 @@ enum Capabilities {
         if let f = NSWorkspace.shared.frontmostApplication, f.bundleIdentifier != Bundle.main.bundleIdentifier { lastExternal = f; return f }
         return lastExternal
     }
+    /// One line about what the user is looking at: the front app, its window title and, in a browser, the page address.
+    static func frontContext() -> String {
+        guard let app = frontApp() else { return "(unknown)" }
+        let name = app.localizedName ?? "?"
+        if name == "Google Chrome" || name == "Safari" {
+            let s = name == "Safari" ? ["tell application \"Safari\" to return (name of current tab of front window) & \" | \" & (URL of current tab of front window)"]
+                                     : ["tell application \"Google Chrome\" to return (title of active tab of front window) & \" | \" & (URL of active tab of front window)"]
+            let r = osa(s); if r.ok, !r.out.isEmpty { return "\(name): \(r.out)" }
+        }
+        let win = attr(AXUIElementCreateApplication(app.processIdentifier), kAXFocusedWindowAttribute as String).flatMap { text($0 as! AXUIElement, kAXTitleAttribute as String) } ?? ""
+        return win.isEmpty ? name : "\(name): \(win)"
+    }
     /// Gives focus back to the app the user was in before Jiyan opened (keystrokes go to the frontmost app).
     static func focusTarget() {
         if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Bundle.main.bundleIdentifier { lastExternal?.activate() }

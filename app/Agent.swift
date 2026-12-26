@@ -128,6 +128,24 @@ final class Agent {
         if ["screen", "losing", "lose", "what should i", "help me", "position", "winning", "ekran", "yutqaz"].contains(where: { lowT.contains($0) }), Capabilities.browserName() != nil, ChessReader.fromBrowser() != nil {
             finish(acts: [Act("chess_best")], say: "", voice: nil, quick: false, untrusted: false, userText: text, lang: lang, completion: completion); return
         }
+        jlog("front: \(Capabilities.frontApp()?.bundleIdentifier ?? "-")")
+        // "search/find X" means: search inside the app you're in (Telegram chats), not the web
+        let lw = lowT.replacingOccurrences(of: "[.,!?]", with: "", options: .regularExpression)
+        if let m = lw.firstMatch(of: /^(?:now |please |ok |okay |can you )*(?:search|find|look for|open chat with|qidir|izla|найди|поищи)(?: for)? (.+)$/),
+           Capabilities.frontApp()?.bundleIdentifier == "ru.keepcoder.Telegram" {
+            let who = String(m.1).replacingOccurrences(of: "^(?:the|a|my|chat|for) ", with: "", options: .regularExpression).replacingOccurrences(of: " (?:on|in) telegram$", with: "", options: .regularExpression)
+            finish(acts: [Act("telegram_open", ["name": who])], say: L("Looking for \(who) in Telegram.", "Telegramda \(who) qidirilmoqda.", "Ищу \(who) в Telegram.", lang), voice: nil, quick: true, untrusted: false, userText: text, lang: lang, completion: completion); return
+        }
+        // 1) the whole sentence is a known command (exact match, ported from Opensky): instant
+        if let ex = ExactCommands.match(text) {
+            if let sp = ex.special { onSpecial?(sp); completion(Reply(ex.display, quick: true)); return }
+            finish(acts: ex.acts, say: ex.display, voice: ex.spoken, quick: true, untrusted: false, userText: text, lang: lang, completion: completion); return
+        }
+        // 2) with a smart brain available, the looser word rules only handle short sentences; longer ones go to the brain
+        let smart = Settings.shared.d.brain == "claude" && !Settings.shared.d.localOnly
+        if smart && text.split(separator: " ").count > 6 && !lowT.contains("best move") && !lowT.contains("youtube") {
+            routeToBrain(text, lang: lang, completion: completion); return
+        }
         // several known commands in one sentence run one after another, instantly (no AI)
         let single = router.route(text)
         if let many = router.routeMany(text) {   // only when every part is a known command
@@ -171,7 +189,19 @@ final class Agent {
     }
 
     /// Runs what is allowed now, queues the rest behind a click.
+    /// What happened recently, router commands included, so "open their website" or "close it" can be understood.
+    private var recent: [String] = []
+    func remember(_ user: String, _ reply: String, _ acts: [Act]) {
+        let did = acts.map { a -> String in
+            let detail = ["url", "query", "name", "topic", "title", "path", "goal"].compactMap { a.s($0) }.first ?? ""
+            return detail.isEmpty ? a.type : "\(a.type) \(detail)"
+        }.joined(separator: ", ")
+        recent.append("user: \(user)"); recent.append("jiyan: \(reply.prefix(200))" + (did.isEmpty ? "" : "  [did: \(did)]"))
+        if recent.count > 16 { recent.removeFirst(recent.count - 16) }
+    }
+
     private func finish(acts: [Act], say: String, voice: String?, quick: Bool, untrusted: Bool, userText: String, lang: Lang, completion: @escaping (Reply) -> Void) {
+        remember(userText, say, acts)
         if acts.contains(where: { $0.type == "look_screen" }) { lookAtScreen(userText, lang: lang, completion: completion); return }
         if acts.contains(where: { $0.type == "browser_read" }) { readPage(userText, lang: lang, completion: completion); return }
         if acts.contains(where: { $0.type == "read_aloud" }) {
@@ -229,7 +259,7 @@ final class Agent {
         DispatchQueue.global().async {
             guard let (url, pages) = Research.gather(topic) else {
                 DispatchQueue.main.async { completion(Reply(L("I couldn't find or open a page for that. Check the internet, or tell me the website address.", "Buning sahifasini topa olmadim. Sayt manzilini ayting.", "Не нашёл страницу. Назовите адрес сайта.", lang))) }; return }
-            DispatchQueue.main.async { if !self.exec.dry { NSWorkspace.shared.open(url) } }   // the user sees the page while Jiyan reads it
+            DispatchQueue.main.async { self.remember("research \(topic)", "Found the site for \(topic)", [Act("open_url", ["url": url.absoluteString])]); if !self.exec.dry { NSWorkspace.shared.open(url) } }   // the user sees the page while Jiyan reads it
             self.onProgress?(["lines": ["Found \(url.host ?? url.absoluteString)", "Reading the rules, requirements and dates", "Summarising"], "step": 2, "state": "running"])
             let (backend, err) = self.pickBackend(lang)
             guard let backend else { DispatchQueue.main.async { completion(Reply(err ?? "No brain available.")) }; return }
@@ -258,6 +288,7 @@ final class Agent {
                             guard let t = d["title"] as? String, let ds = d["date"] as? String, let day = parseDay(ds), day > Date().addingTimeInterval(-86400) else { return nil }
                             return Act("add_item", ["kind": "application", "title": t, "due": ds])
                         }
+                        self.remember(topic, "Summarised \(url.absoluteString)", [Act("open_url", ["url": url.absoluteString])])
                         var r = Reply(say + "\n\nSource: \(url.absoluteString)", spoken: voice)
                         if !dl.isEmpty {   // dates come from a web page: the user clicks to add them
                             let p = Pending(acts: dl, lines: dl.map { "Add deadline: \($0.s("title") ?? "") — \($0.s("due") ?? "")" }, destination: nil)
@@ -531,7 +562,8 @@ final class Agent {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; let now = Date()
         let items = tracker.items.suffix(60).map { "\($0.kind.rawValue) | \($0.title) | due:\($0.due.map { f.string(from: $0) } ?? "-") | \($0.done ? "done" : "open")" }.joined(separator: "\n")
         let profile = (try? JSONSerialization.data(withJSONObject: loadProfile())).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-        let hist = history.map { "\($0.0): \($0.1)" }.joined(separator: "\n")
+        let hist = recent.joined(separator: "\n")
+        let screen = Capabilities.frontContext()
         let style = Self.styleExamples()
         let prefs = Preferences.read()
         return """
@@ -540,7 +572,8 @@ final class Agent {
         PROFILE: \(profile)
         \(prefs.isEmpty ? "" : "USER PREFERENCES (follow them):\n\(prefs)\n")        TRACKER (kind | title | due | status):
         \(items.isEmpty ? "(empty)" : items)
-        \(style.isEmpty ? "" : "WRITING STYLE EXAMPLES (messages the user wrote; imitate their tone when drafting for them):\n\(style)\n")CONVERSATION SO FAR:
+        \(style.isEmpty ? "" : "WRITING STYLE EXAMPLES (messages the user wrote; imitate their tone when drafting for them):\n\(style)\n")WHAT IS ON SCREEN NOW: \(screen)
+        CONVERSATION SO FAR (with what Jiyan did):
         \(hist.isEmpty ? "(new)" : hist)
         USER SAYS: \(user)
         """
@@ -593,7 +626,7 @@ final class Agent {
         - {"type":"quit_app","name":string}
         - {"type":"save_skill","name":string}  {"type":"run_skill","name":string}
         For a multi-step job return "plan":[{"title":string,"action":{...}}] instead of "actions"; it is shown to the user and runs only after they click Run.
-        Rules: if the user asks to open or click something that is visible on their screen, use click_text with the words they named (or telegram_open for a Telegram chat). Resolve relative dates from TODAY. Never claim you did something you did not emit as an action. Never invent facts, URLs or dates (use search_web if unsure). You can never send email, pay, enter passwords or submit applications or forms: fill in what you can and tell the user to submit it themselves.
+        Rules: use WHAT IS ON SCREEN NOW and CONVERSATION SO FAR to resolve "it", "this", "that", "their website", "the page" (e.g. after researching Blue Ocean, "open their website" means open the site you found). Never ask which one when the conversation already says. If the user asks to open or click something that is visible on their screen, use click_text with the words they named (or telegram_open for a Telegram chat). Resolve relative dates from TODAY. Never claim you did something you did not emit as an action. Never invent facts, URLs or dates (use search_web if unsure). You can never send email, pay, enter passwords or submit applications or forms: fill in what you can and tell the user to submit it themselves.
         """
     }
 }
