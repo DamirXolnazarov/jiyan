@@ -2,6 +2,8 @@
 
 # Jiyan
 
+**Website and download: https://getjiyan.vercel.app**
+
 A voice assistant for the Mac, for people whose work is scattered across tabs and apps. It speaks **English**, **Uzbek** and **Russian**, and runs on your Mac, for free, by default.
 
 Hold **Option+Space** (or clap twice, or say "Jiyan"), say what you want, let go.
