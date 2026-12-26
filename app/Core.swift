@@ -69,6 +69,8 @@ struct SettingsData: Codable {
     var onboarded = false
     var sttModel = "auto"          // auto | small | uz-small | uz-medium
     var localModel = "qwen3-vl:4b-instruct"
+    var morningBriefing = true      // the first double clap (or open) of the day reads out the day
+    var lastBriefing = ""           // yyyy-MM-dd of the last briefing
 }
 
 final class Settings {

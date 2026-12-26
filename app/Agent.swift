@@ -199,6 +199,7 @@ final class Agent {
     /// What happened recently, router commands included, so "open their website" or "close it" can be understood.
     private var recent: [String] = []
     func remember(_ user: String, _ reply: String, _ acts: [Act]) {
+        if !acts.isEmpty, user.count <= 60 { Usage.record(user) }
         let did = acts.map { a -> String in
             let detail = ["url", "query", "name", "topic", "title", "path", "goal"].compactMap { a.s($0) }.first ?? ""
             return detail.isEmpty ? a.type : "\(a.type) \(detail)"
@@ -687,5 +688,50 @@ enum Screen {
         req.recognitionLanguages = ["en-US", "ru-RU"]
         try? VNImageRequestHandler(cgImage: cg).perform([req])
         return (req.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\n")
+    }
+}
+
+
+/// Which commands each person actually uses, so the screen can offer their own favourites (stored only on this Mac).
+enum Usage {
+    static var url: URL { dataDir().appendingPathComponent("usage.json") }
+    static func all() -> [String: Int] { (try? Data(contentsOf: url)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Int] } ?? [:] }
+    static func record(_ text: String) {
+        let k = ExactCommands.normalize(Agent.stripWake(text)); guard k.count >= 3 else { return }
+        var a = all(); a[k, default: 0] += 1
+        if a.count > 300 { for (key, _) in a.sorted(by: { $0.value < $1.value }).prefix(50) { a[key] = nil } }
+        try? JSONSerialization.data(withJSONObject: a).write(to: url, options: .atomic)
+    }
+    /// Most used first; new users get a few examples instead.
+    static func top(_ n: Int = 6) -> [String] {
+        let used = all().filter { $0.value >= 2 }.sorted { $0.value > $1.value }.prefix(n).map { $0.key }
+        let starters = ["good morning", "what's due this week", "open Telegram", "read my screen", "what's the best move", "scroll down"]
+        return Array((used + starters.filter { !used.contains($0) }).prefix(n))
+    }
+}
+
+/// The morning briefing: what the user needs to hear first thing, built from their own tracker.
+enum Briefing {
+    static func text(tracker: Tracker, name: String) -> (display: String, spoken: String) {
+        let cal = Calendar.current, now = Date(), f = DateFormatter(); f.dateFormat = "EEEE d MMMM"
+        let h = cal.component(.hour, from: now)
+        let hello = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
+        tracker.load()
+        let open = tracker.items.filter { !$0.done }
+        let overdue = open.filter { ($0.due ?? .distantFuture) < cal.startOfDay(for: now) }
+        let week = open.filter { if let d = $0.due { return d >= cal.startOfDay(for: now) && d < now.addingTimeInterval(7 * 86400) }; return false }.sorted { $0.due! < $1.due! }
+        let tasks = open.filter { $0.kind == .task && $0.due == nil }.prefix(3)
+        let df = DateFormatter(); df.dateFormat = "EEE d MMM"
+        let who = name.isEmpty ? "" : ", " + name
+        var lines = ["\(hello)\(who). It's \(f.string(from: now))."]
+        if !overdue.isEmpty { lines.append("Overdue: " + overdue.prefix(3).map { $0.title }.joined(separator: "; ") + ".") }
+        if week.isEmpty { lines.append("Nothing is due in the next 7 days.") }
+        else { lines.append("Due this week: " + week.prefix(4).map { "\($0.title) (\(df.string(from: $0.due!)))" }.joined(separator: "; ") + ".") }
+        if !tasks.isEmpty { lines.append("On your list: " + tasks.map { $0.title }.joined(separator: "; ") + ".") }
+        if cal.component(.weekday, from: now) == 1 { lines.append("It's Sunday: time for your weekly reflection.") }
+        let next = week.first.map { " Next up: \($0.title), \(df.string(from: $0.due!))." } ?? ""
+        let od = overdue.isEmpty ? "" : "\(overdue.count) overdue. "
+        let wk = week.isEmpty ? "Nothing is due this week." : "\(week.count) deadline\(week.count == 1 ? "" : "s") this week."
+        return (lines.joined(separator: "\n"), "\(hello)\(who). " + od + wk + next)
     }
 }

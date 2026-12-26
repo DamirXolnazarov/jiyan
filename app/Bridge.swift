@@ -89,7 +89,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         cfg.userContentController.add(self, name: "jiyan")
         agent.onUI = { [weak self] m in DispatchQueue.main.async { self?.uiRequest(m) } }
         agent.onProgress = { [weak self] p in self?.json("jiyan.progress", p) }
-        agent.onSpecial = { [weak self] s in DispatchQueue.main.async { if s == "stop" { self?.stopAll() } else if s == "mute" { self?.setMuted(true) } } }
+        agent.onSpecial = { [weak self] s in DispatchQueue.main.async { if s == "stop" { self?.stopAll() } else if s == "mute" { self?.setMuted(true) } else if s == "briefing" { if self?.window.isVisible == false { self?.showIsland() }; self?.briefing() } } }
         web.setValue(false, forKey: "drawsBackground")
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]   // stay visible over full-screen apps and other desktops
         window.contentView = web; window.level = .floating; window.backgroundColor = .black; window.isReleasedWhenClosed = false
@@ -151,7 +151,17 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         if fromWake { listen(preroll: true) }
         else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in if self?.window.isVisible == true { self?.listen() } } }
     }
-    func openFull() { wake.stop(); wwake.stop(); pushData(); setMode(.full); conversation = true; DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in if self?.window.isVisible == true, self?.busy == false { self?.listen() } } }
+    func openFull() {
+        wake.stop(); wwake.stop(); pushData(); setMode(.full); conversation = true
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; let today = f.string(from: Date())
+        if Settings.shared.d.morningBriefing && Settings.shared.d.lastBriefing != today {   // first open of the day: tell me what I need to hear
+            Settings.shared.d.lastBriefing = today; Settings.shared.save()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.briefing() }
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in if self?.window.isVisible == true, self?.busy == false { self?.listen() } }
+    }
+    func briefing() { let b = Briefing.text(tracker: tracker, name: (loadProfile()["name"] as? String) ?? ""); deliver(Reply(b.display, spoken: b.spoken)) }
     func showIsland() { wake.stop(); wwake.stop(); pushData(); setMode(.island) }
     func hide() {
         recorder.cancel(); speaker.stop(); busy = false; closeAfterReply = false; mode = .full
@@ -292,6 +302,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
             case "onboarded": d.onboarded = v as? Bool ?? d.onboarded
             case "sttModel": d.sttModel = v as? String ?? d.sttModel
             case "wakeWords": d.wakeWords = (v as? [String]) ?? d.wakeWords
+            case "morningBriefing": d.morningBriefing = v as? Bool ?? d.morningBriefing
             default: break
             }
         }
@@ -315,6 +326,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         d["reduceMotion"] = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         d["system"] = SystemStats.read()
         d["setup"] = Setup.status()
+        d["topCommands"] = Usage.top()
         json("jiyan.setData", d)
     }
 

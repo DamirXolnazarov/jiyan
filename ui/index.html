@@ -43,6 +43,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #stopBtn{border:1px solid rgba(255,122,138,.55);color:var(--bad);background:rgba(30,6,10,.6);border-radius:999px;padding:1.1vh 1.2vw;font-weight:600}
 #stopBtn:hover{background:rgba(255,122,138,.18)}
 .hint{color:var(--mut);font-size:.85em}
+#chips2{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:760px}#chips2 button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);border-radius:999px;padding:5px 12px;font-size:.9em}#chips2 button:hover{color:var(--tx);border-color:var(--g)}
 /* confirmation card: only a real click or key press confirms */
 #confirm{display:none;position:fixed;left:50%;bottom:16vh;transform:translateX(-50%);width:min(560px,92vw);background:rgba(8,14,10,.97);border:1px solid var(--warn);border-radius:16px;padding:16px 18px;box-shadow:0 0 40px rgba(255,193,94,.25);z-index:20}
 #confirm h3{color:var(--warn);font-size:1em;margin-bottom:8px}
@@ -164,7 +165,7 @@ body.island #progress{position:fixed;top:92px;left:50%;transform:translateX(-50%
     <div id="chat"></div>
   </div>
   <div class="side" id="sideR"><div class="card"><h2 id="tDue"></h2><div id="dl"></div></div><div class="card"><h2 id="tSys"></h2><div id="sys"></div></div></div>
-  <div class="bottom"><div class="bar"><button class="mic" id="mic"></button><input id="in" autofocus><span class="hint" id="hint"></span></div><button id="stopBtn"></button></div>
+  <div class="bottom" style="flex-direction:column;gap:10px"><div id="chips2"></div><div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><div class="bar"><button class="mic" id="mic"></button><input id="in" autofocus><span class="hint" id="hint"></span></div><button id="stopBtn"></button></div></div>
 </div>
 
 <div id="confirm"><h3 id="cTitle"></h3><ul id="cLines"></ul><div class="dest" id="cDest"></div><pre id="cPrev"></pre><div class="btns"><button id="noBtn"></button><button id="okBtn"></button></div></div>
@@ -272,6 +273,7 @@ function render(){
   $("proj").innerHTML=(D.projects||[]).length?D.projects.map(()=>`<div class="kv"><b></b></div>`).join(""):nothing;
   [...document.querySelectorAll("#proj .kv b")].forEach((e,i)=>e.textContent=D.projects[i]);
   const sy=D.system||{};$("sys").innerHTML=["cpu","ram","ssd"].filter(k=>sy[k]!==undefined).map(k=>`<div class="kv"><span>${k.toUpperCase()}</span><b>${sy[k]}%</b></div>`).join("");
+  const tc=D.topCommands||[];$("chips2").innerHTML=tc.map(()=>'<button></button>').join("");[...$("chips2").children].forEach((b,i)=>{b.textContent=tc[i];b.onclick=()=>{say(tc[i],1);setState("thinking");send({cmd:tc[i]})}});
   paintTop();if(state==="idle")setState("idle");
   if(!document.body.classList.contains("island"))$("itxt").textContent=$("itxt").textContent||t("ready");
 }
@@ -339,6 +341,7 @@ function openSettings(){const s=D.settings||{};lang=s.language||lang;$("sTitle")
    row(t("wakeWords"),t("wakeWordsD"),`<input id="ww" value="${(s.wakeWords||["jiyan"]).join(", ")}" style="width:190px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 10px;font:inherit">`)+
    row(t("clap"),"",sw("clapEnabled",s.clapEnabled))+
    row(t("login"),"",sw("startAtLogin",s.startAtLogin))+
+   row(lang==="uz"?"Ertalabki xulosa":lang==="ru"?"Утренняя сводка":"Morning briefing",lang==="uz"?"Kunning birinchi ochilishida kunni aytib beradi":lang==="ru"?"При первом открытии за день рассказывает о дне":"The first time you open Jiyan each day, it reads out your day",sw("morningBriefing",s.morningBriefing))+
    row(t("widgets"),"",sw("widgets",s.widgets))+
    `<p class="hint" style="margin-top:14px">${t("privacy")}</p><div style="margin-top:14px"><button class="btn ghost" id="rerun">Run setup again</button></div>`;
   $("rerun").onclick=()=>{$("settings").style.display="none";window._setupDone=0;setupStep=0;$("setup").style.display="block";drawSetup()};
