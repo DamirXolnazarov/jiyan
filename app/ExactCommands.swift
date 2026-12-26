@@ -75,6 +75,7 @@ enum ExactCommands {
         if let m = t.firstMatch(of: /^(?:go to |switch to )?tab ([1-9])$/) { return done("Done.", [Act("keys", ["combo": "cmd+" + m.1])]) }
         if let m = t.firstMatch(of: /^press (?:the )?(left|right|up|down) arrow(?: key)?$/) { return done("Done.", [Act("keys", ["combo": String(m.1)])]) }
         if let m = t.firstMatch(of: /^scroll (up|down)(?: (a (?:little(?: bit)?|bit)(?: more)?|more|again))?$/) { return done("Scrolling.", [Act("scroll", ["dir": String(m.1)])]) }
+        if t.firstMatch(of: /^(?:now |please |ok |okay |can you )*(?:take|snap) (?:a |me a |my )?(?:photo|picture|pic|selfie)(?: of me)?(?: please)?$/) != nil || ["rasmga ol", "rasm ol", "сфотографируй", "сделай фото"].contains(t) { return done("Taking a photo.", [Act("take_photo")]) }
         if t.firstMatch(of: /^(?:take a |copy a )?screenshot$/) != nil { return done("Done.", [Act("key", ["name": "screenshot"])]) }
         // open / close a program or folder: the rest of the sentence must be exactly a name
         if let m = t.firstMatch(of: /^(?:please )?(?:open|launch|start) (?:the |my )?(.+?)(?: app| application)?$/) {

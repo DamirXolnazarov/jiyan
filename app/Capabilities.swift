@@ -439,6 +439,18 @@ enum Capabilities {
             if x.dry { print("DRY quit_app \(app.localizedName ?? "")"); return nil }
             app.terminate(); return nil   // a normal quit: the app still asks about unsaved work
         }
+        Executor.register("take_photo", describe: { _ in "Take a photo with Photo Booth" }) { _, x in
+            if x.dry { print("DRY take_photo"); return nil }
+            guard trusted else { return needAX }
+            x.onUI?("island")
+            let running = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "com.apple.PhotoBooth" })
+            if running == nil { Proc.run("/usr/bin/open", ["-a", "Photo Booth"]); Thread.sleep(forTimeInterval: 3.0) }   // the camera needs a moment to start
+            else { running?.activate(); Thread.sleep(forTimeInterval: 0.6) }
+            // Photo Booth: File > Take Photo is ⌘T (it counts down 3, 2, 1)
+            if KDriver.shared.available, let pb = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == "com.apple.PhotoBooth" }),
+               KDriver.shared.call("ax.menu", ["pid": Int(pb.processIdentifier), "path": ["File", "Take Photo"]]).1 == nil { return "Smile: 3, 2, 1." }
+            press(17, .maskCommand); return "Smile: 3, 2, 1."
+        }
         Executor.register("youtube_play", describe: { "Play “\($0.s("query") ?? "")” on YouTube" }) { a, x in
             let q = a.s("query") ?? ""
             guard let e = q.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed), let results = URL(string: "https://www.youtube.com/results?search_query=" + e) else { return nil }
