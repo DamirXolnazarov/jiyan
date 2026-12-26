@@ -87,46 +87,46 @@ html body.mini #isl .pill{width:64px;height:64px;padding:0;gap:0;justify-content
 html body.mini #itxt,html body.mini #isl .x,html body.mini #isl .ig{display:none}
 html body.mini #iorb{margin:-16px}
 
-/* first-run setup, laid out like Kelpie's: steps on the left, one task per page, live status pills */
-#setup{padding:0;background:rgba(1,3,2,.82);backdrop-filter:blur(18px)}
-#setup .win{position:absolute;inset:6vh max(6vw,calc(50vw - 640px));font-size:15px;display:grid;grid-template-columns:260px 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
-#setup .rail{background:radial-gradient(120% 60% at 20% 100%,rgba(47,158,107,.35),transparent 60%),linear-gradient(180deg,#14241b,#0a130e);padding:28px 18px;display:flex;flex-direction:column;gap:6px}
-#setup .brandrow{display:flex;gap:12px;align-items:center;margin-bottom:22px}
-#setup .logo{width:46px;height:46px;border-radius:13px;background:#06120c;border:1px solid rgba(110,231,168,.35);box-shadow:0 0 22px rgba(110,231,168,.25);position:relative}#setup .logo:before{content:"";position:absolute;inset:9px;border-radius:50%;border:2px dashed rgba(110,231,168,.8)}#setup .logo:after{content:"";position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8ffe9,var(--g));box-shadow:0 0 10px var(--g)}
-#setup .brandrow b{display:block;font-size:1.15em}#setup .brandrow small{color:var(--mut)}
-#setup .st{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--mut);cursor:pointer}
-#setup .st.on{background:rgba(110,231,168,.12);color:var(--tx)}
-#setup .st i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;border:1px solid var(--line)}
-#setup .st.done i{background:rgba(110,231,168,.2);color:var(--g);border-color:transparent}
-#setup .st.on i{background:var(--g);color:#012;border-color:transparent;font-weight:700}
-#setup .rail .foot{margin-top:auto;color:var(--mut);font-size:.85em}
-#setup .main{background:#0a0f0c;display:flex;flex-direction:column;min-height:0}
-#setup .body{flex:1;overflow:auto;padding:52px 60px}
-#setup h1{font-size:2.3em;font-weight:700;letter-spacing:-.02em;margin-bottom:12px;line-height:1.15}
-#setup .lead{color:#c3d6cb;margin-bottom:28px;max-width:760px;font-size:1.12em;line-height:1.55}
-#setup .box{border:1px solid rgba(110,231,168,.16);border-radius:16px;padding:22px 24px;margin-bottom:16px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015))}
-#setup .box .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#setup .box h3{font-size:1.18em}#setup .box p{color:var(--mut);margin:6px 0 12px}
-#setup .pill{padding:4px 12px;border-radius:999px;font-size:.85em;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
-#setup .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-#setup .pill.ok{background:rgba(110,231,168,.14);color:var(--g)}#setup .pill.no{background:rgba(255,193,94,.14);color:var(--warn)}#setup .pill.unk{background:rgba(255,255,255,.06);color:var(--mut)}
-#setup .btns{display:flex;gap:10px;flex-wrap:wrap}
-#setup .b1{background:linear-gradient(180deg,#8ff0bd,var(--g));color:#012;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
-#setup .b2{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:10px 18px}
-#setup .row2{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
-#setup .row2 .mini{width:28px;height:28px;border-radius:8px;background:radial-gradient(circle at 35% 30%,#bfffd9,var(--g) 45%,var(--g2))}
-#setup .row2 .hint{margin-left:auto;color:var(--warn);font-size:.9em}
-#setup .tog{width:42px;height:24px;border-radius:12px;background:#3a4a42;position:relative}#setup .tog:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#dfe}
-#setup .tog.on{background:var(--g)}#setup .tog.on:after{left:21px}
-#setup .small{color:var(--mut);font-size:.85em;margin-top:10px}#setup .small a{color:var(--tx);text-decoration:underline;cursor:pointer}
-#setup .nav{display:flex;align-items:center;gap:14px;padding:16px 28px;border-top:1px solid var(--line)}
-#setup .nav .sp{flex:1}#setup .nav button{background:none;border:0;color:var(--tx);padding:10px 16px}
-#setup .nav .go{background:linear-gradient(180deg,#8ff0bd,var(--g));color:#012;border-radius:10px;font-weight:600;padding:12px 26px}
-#setup .kv2{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;color:var(--mut)}#setup .kv2 b{color:var(--tx);font-weight:500}
-#setup .try{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
-#setup .try .q{font-size:1.1em}#setup .try .pill{margin-left:auto}
-#setup .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}#setup .feat{border:1px solid rgba(110,231,168,.16);border-radius:16px;padding:20px;background:rgba(255,255,255,.025)}#setup .feat .ic{font-size:22px;margin-bottom:10px}#setup .feat b{display:block;margin-bottom:6px;font-size:1.05em}#setup .feat span{color:var(--mut);font-size:.95em;line-height:1.45}
-#setup input.tx{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;width:280px}
+/* first-run setup: plain macOS look (System Settings style): neutral greys, grouped rows, one accent, no glow */
+#setup{padding:0;background:rgba(0,0,0,.55)}
+#setup .win{position:absolute;inset:max(5vh,calc(50vh - 330px)) max(5vw,calc(50vw - 440px));display:grid;grid-template-columns:220px 1fr;border-radius:12px;overflow:hidden;
+  border:.5px solid rgba(255,255,255,.14);box-shadow:0 20px 60px rgba(0,0,0,.5);font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;color:#e8e8e8}
+#setup .rail{background:#2b2b2b;padding:20px 10px;display:flex;flex-direction:column;gap:2px;border-right:.5px solid rgba(255,255,255,.08)}
+#setup .brandrow{display:flex;gap:10px;align-items:center;padding:0 8px 18px}
+#setup .logo{width:30px;height:30px;border-radius:7px;background:#1f3a2c;position:relative;flex:none}
+#setup .logo:after{content:"";position:absolute;inset:8px;border-radius:50%;border:2px solid #4cc38a}
+#setup .brandrow b{font-size:13px;font-weight:600}#setup .brandrow small{display:none}
+#setup .st{display:flex;gap:9px;align-items:center;padding:5px 8px;border-radius:6px;color:#d0d0d0;cursor:default}
+#setup .st.on{background:rgba(255,255,255,.1);color:#fff}
+#setup .st i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10.5px;color:#9a9a9a;border:1px solid #555}
+#setup .st.done i{border-color:transparent;background:#3a8f63;color:#fff}
+#setup .st.on i{border-color:#bbb;color:#fff}
+#setup .rail .foot{margin-top:auto;color:#8a8a8a;font-size:11.5px;padding:0 8px;line-height:1.4}
+#setup .main{background:#1e1e1e;display:flex;flex-direction:column;min-height:0}
+#setup .body{flex:1;overflow:auto;padding:28px 32px}
+#setup h1{font-size:20px;font-weight:600;letter-spacing:0;margin-bottom:6px}
+#setup .lead{color:#a8a8a8;margin-bottom:20px;max-width:560px;font-size:13px}
+#setup .group{background:#262626;border:.5px solid rgba(255,255,255,.08);border-radius:10px;margin-bottom:18px}
+#setup .item{display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:52px}
+#setup .item+.item{border-top:.5px solid rgba(255,255,255,.08)}
+#setup .ico{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;flex:none}
+#setup .ico svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#setup .txt{flex:1;min-width:0}#setup .txt b{display:block;font-weight:500}#setup .txt span{color:#9a9a9a;font-size:12px}
+#setup .stat{color:#9a9a9a;font-size:12px;white-space:nowrap}#setup .stat.ok{color:#5fc48d}
+#setup .btn1,#setup .btn2{border-radius:6px;padding:4px 12px;font:inherit;font-size:13px;border:.5px solid rgba(255,255,255,.12)}
+#setup .btn1{background:#3a8f63;color:#fff;border-color:transparent}#setup .btn2{background:#3a3a3a;color:#e8e8e8}
+#setup .btn1:hover{background:#43a070}#setup .btn2:hover{background:#444}
+#setup .note{color:#8a8a8a;font-size:12px;margin:-8px 2px 18px}#setup .note a{color:#bdbdbd;text-decoration:underline;cursor:pointer}
+#setup .pbar{height:4px;border-radius:2px;background:#3a3a3a;margin-top:6px;overflow:hidden}#setup .pbar i{display:block;height:100%;background:#3a8f63}
+#setup select,#setup input.tx{background:#3a3a3a;border:.5px solid rgba(255,255,255,.12);color:#e8e8e8;border-radius:6px;padding:4px 8px;font:inherit;font-size:13px}
+#setup input.tx{width:220px}
+#setup .tog{width:34px;height:20px;border-radius:10px;background:#555;position:relative;cursor:pointer;flex:none}#setup .tog:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+#setup .tog.on{background:#3a8f63}#setup .tog.on:after{left:16px}
+#setup .nav{display:flex;align-items:center;gap:8px;padding:12px 16px;border-top:.5px solid rgba(255,255,255,.08);background:#1e1e1e}
+#setup .nav .sp{flex:1}
+#setup .nav button{border-radius:6px;padding:5px 14px;font:inherit;font-size:13px;background:#3a3a3a;color:#e8e8e8;border:.5px solid rgba(255,255,255,.12)}
+#setup .nav .go{background:#3a8f63;color:#fff;border-color:transparent}#setup .nav .ghost{background:none;border-color:transparent;color:#bdbdbd}
+#setup .kbd{display:inline-block;padding:0 5px;border-radius:4px;background:#3a3a3a;border:.5px solid rgba(255,255,255,.15);font-size:12px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
 <canvas id="bg"></canvas>
@@ -315,43 +315,53 @@ const _sd=window.jiyan.setData;window.jiyan.setData=d=>{_sd(d);if($("settings").
 
 // ---------- first-run setup (Kelpie-style: steps rail, one job per page, live status) ----------
 let setupStep=0,progress={},tried={};
-const ST=[["Welcome","Xush kelibsiz","Добро пожаловать"],["This Mac","Bu Mac","Этот Mac"],["Models","Modellar","Модели"],["Microphone","Mikrofon","Микрофон"],["Permissions","Ruxsatlar","Разрешения"],["Practice","Mashq","Практика"],["Make it yours","Sozlash","Под себя"]];
+const ST=[["Welcome","Xush kelibsiz","Начало"],["This Mac","Bu Mac","Этот Mac"],["Models","Modellar","Модели"],["Microphone","Mikrofon","Микрофон"],["Permissions","Ruxsatlar","Разрешения"],["Try it","Sinab ko'rish","Пробовать"],["Preferences","Sozlamalar","Настройки"]];
 const stn=i=>ST[i][lang==="uz"?1:lang==="ru"?2:0];
 function maybeSetup(){if(D.settings&&D.settings.onboarded===false&&$("setup").style.display!=="block"&&!window._setupDone){$("setup").style.display="block";drawSetup();window._setupPoll=setInterval(()=>{if($("setup").style.display==="block")send({setup:"refresh"});else clearInterval(window._setupPoll)},2000)}else if($("setup").style.display==="block")drawSetup()}
 function setupProgress(p){progress[p.id]=p;if($("setup").style.display==="block")drawSetup()}
 function pill(state,txt){return `<span class="pill ${state}">${txt}</span>`}
 function stepDone(i){const s=D.setup||{};return i===0||i===1||(i===2&&s.sttMulti)||(i===3&&s.mic==="granted")||(i===4&&s.accessibility&&s.screen)||(i===5&&Object.keys(tried).length>0)}
+const ICON={mic:'<path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ hand:'<circle cx="12" cy="5" r="2"/><path d="M5 9h14M12 9v12M8 21l4-7 4 7"/>',screen:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',wave:'<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',
+ brain:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',key:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 14h8"/>'};
+const ico=(k,c)=>`<span class="ico" style="background:${c}"><svg viewBox="0 0 24 24">${ICON[k]}</svg></span>`;
 function drawSetup(){
- const s=D.setup||{},set=D.settings||{},E=lang==="en"||!lang;
- const OK=pill("ok",lang==="uz"?"Tayyor":lang==="ru"?"Готово":"Ready"),NO=pill("no",lang==="uz"?"Sozlanmagan":lang==="ru"?"Не настроено":"Not set up"),UN=pill("unk",lang==="uz"?"Noma'lum":lang==="ru"?"Неизвестно":"Unknown");
- const prog=id=>{const p=progress[id];return p?(p.error?`<p class="small" style="color:var(--warn)">${p.error}</p>`:`<div class="pbar"><i style="width:${p.pct||0}%"></i></div><p class="small">${p.pct||0}%</p>`):""};
- const permBox=(title,desc,ok,act,reset)=>`<div class="box"><div class="hd"><h3>${title}</h3>${ok===true?OK:ok===false?NO:UN}</div><p>${desc}</p>
-   ${ok===true?"":`<div class="btns"><button class="b1" data-a="${act}">Allow…</button><button class="b2" data-a="${act}:open">Open System Settings</button></div>
-   <div class="row2"><span class="mini"></span><b>Jiyan</b><span class="hint">turn this on →</span><span class="tog${ok?" on":""}"></span></div>
-   <p class="small">Switch already on but it still says “Not set up”? That switch belongs to an older copy of Jiyan. <a data-a="${reset}">Reset and ask again</a></p>`}</div>`;
+ const s=D.setup||{},set=D.settings||{},E=lang!=="uz"&&lang!=="ru";
+ const T3=(en,uz,ru)=>lang==="uz"?uz:lang==="ru"?ru:en;
+ const ok=t=>`<span class="stat ok">✓ ${t||T3("Allowed","Ruxsat berilgan","Разрешено")}</span>`;
+ const prog=id=>{const p=progress[id];return p?(p.error?`<div class="stat" style="color:#e0a040">${p.error}</div>`:`<div class="pbar"><i style="width:${p.pct||0}%"></i></div>`):""};
+ const item=(icon,color,title,sub,right)=>`<div class="item">${ico(icon,color)}<div class="txt"><b>${title}</b><span>${sub}</span></div>${right}</div>`;
+ const perm=(icon,color,title,sub,granted,act)=>item(icon,color,title,sub,granted?ok():`<button class="btn2" data-a="${act}:open">${T3("Open Settings","Sozlamalar","Настройки")}</button><button class="btn1" data-a="${act}">${T3("Allow…","Ruxsat…","Разрешить…")}</button>`);
  const pages=[
-  `<h1>${E?"Meet Jiyan":lang==="uz"?"Jiyan bilan tanishing":"Знакомьтесь, Jiyan"}</h1><p class="lead">${E?"A voice assistant that runs on this Mac. Say what you want and it opens, clicks, types, tracks your deadlines and reads pages for you. Your voice and screen stay on this computer.":lang==="uz"?"Bu Mac'da ishlaydigan ovozli yordamchi. Nima kerakligini ayting: ochadi, bosadi, yozadi, muddatlarni kuzatadi, sahifalarni o'qiydi. Ovoz va ekran shu kompyuterda qoladi.":"Голосовой помощник, который работает на этом Mac. Голос и экран остаются на компьютере."}</p>
-   <div class="feats"><div class="feat"><div class="ic">🎙</div><b>${E?"Just talk":"Gapiring"}</b><span>${E?"Hold Option + Space or say “Jiyan”. Uzbek, Russian and English.":"Option + Space ni bosib turing yoki «Jiyan» deng."}</span></div><div class="feat"><div class="ic">🗓</div><b>${E?"Keeps track":"Kuzatib boradi"}</b><span>${E?"Deadlines, reminders, and what a website says you need to apply.":"Muddatlar, eslatmalar va ariza talablari."}</span></div><div class="feat"><div class="ic">🔒</div><b>${E?"Private by default":"Maxfiy"}</b><span>${E?"Voice and screen stay on this Mac. Sending and deleting wait for your click.":"Ovoz va ekran shu Mac'da qoladi."}</span></div></div>
-   <div class="box"><div class="hd"><h3>${E?"Language":lang==="uz"?"Til":"Язык"}</h3></div><p>${E?"For the interface and replies.":""}</p><select id="lg"><option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></select></div>`,
-  `<h1>${E?"This Mac":stn(1)}</h1><p class="lead">${E?"Jiyan picks models that fit, so the Mac stays fast.":""}</p><div class="box"><div class="kv2"><span>Chip</span><b>${s.chip||"Apple Silicon"}</b><span>Memory</span><b>${s.ramGB?s.ramGB+" GB":"?"}</b><span>Speech</span><b>Whisper small + Uzbek fine-tune (on device)</b><span>Brain</span><b>${set.localModel||"qwen3-vl:4b-instruct"} (local) · Claude optional</b><span>Voice</span><b>Piper, English and Russian (on device)</b></div></div>`,
-  `<h1>${E?"Download the models":stn(2)}</h1><p class="lead">${E?"Once, with progress. After this Jiyan works offline.":""}</p>
-   <div class="box"><div class="hd"><h3>Speech recognition and voices</h3>${s.sttMulti?OK:NO}</div><p>About 520 MB: English/Russian speech, the Uzbek model, and two voices.</p>${s.sttMulti?"":`<div class="btns"><button class="b1" data-a="download:stt">Download</button></div>`}${prog("stt-multi")}${prog("stt-uz")}</div>
-   <div class="box"><div class="hd"><h3>Local brain</h3>${s.llm?OK:NO}</div><p>About 3.3 GB. Needed for open questions and multi-step jobs; simple commands work without it.</p>${s.llm?"":`<div class="btns"><button class="b1" data-a="download:llm">Download</button></div>`}${prog("llm")}</div>`,
-  `<h1>${E?"Let Jiyan hear you":stn(3)}</h1><p class="lead">${E?"Jiyan listens for its name and for “Option + Space”. Sound is processed on this Mac.":""}</p>`+permBox(E?"Microphone":stn(3),E?"To hear what you say.":"",s.mic==="granted"?true:s.mic==="ask"?null:false,"perm:mic","perm:reset:mic"),
-  `<h1>${E?"Give Jiyan its two permissions":stn(4)}</h1><p class="lead">${E?"Click Allow… and macOS adds Jiyan to the list in System Settings; turn that switch on. Jiyan notices the change by itself.":""}</p>`+
-   permBox("Accessibility",E?"Lets Jiyan read buttons and fields in your apps and press them for you.":"",s.accessibility===true?true:false,"perm:accessibility","perm:reset:accessibility")+
-   permBox("Screen Recording",E?"Lets Jiyan see the screen when you ask it to read something or play chess.":"",s.screen===true?true:false,"perm:screen","perm:reset:screen")+
-   permBox(E?"Notifications":"Notifications",E?"For deadline reminders.":"",s.notifications==="granted"?true:s.notifications==="ask"?null:false,"perm:notifications","perm:notifications:open"),
-  `<h1>${E?"Try it":stn(5)}</h1><p class="lead">${E?"Hold Option + Space, say one of these, and let go. Or say “Jiyan” first.":""}</p>`+
-   [["“Open Calculator and press 7”","open"],["“Add deadline Science fair on March 3”","add_item"],["“What's the best move?” (on a chess site)","chess"]].map(c=>`<div class="try"><span style="font-size:18px">🎙</span><span class="q">${c[0]}</span>${tried[c[1]]?OK:pill("unk",E?"Not tried yet":lang==="uz"?"Hali sinalmagan":"Ещё не пробовали")}</div>`).join(""),
-  `<h1>${E?"Make it yours":stn(6)}</h1><p class="lead">${E?"You can change all of this later in Settings.":""}</p>
-   <div class="box"><div class="hd"><h3>${E?"Wake words":"Wake words"}</h3></div><p>${E?"Say one of these to call Jiyan.":""}</p><input class="tx" id="sww" value="${(set.wakeWords||["jiyan"]).join(", ")}"></div>
-   <div class="box"><div class="hd"><h3>${E?"Start at login":"Start at login"}</h3><span class="tog${set.startAtLogin?" on":""}" id="slog"></span></div></div>
-   <div class="box"><div class="hd"><h3>${E?"Brain":"Brain"}</h3></div><p>${E?"Local is free and private. Claude is smarter and faster, and uses your own account (it shows you what it sends first).":""}</p><select id="sbr"><option value="local">Local</option><option value="claude">Claude (online)</option></select></div>`];
+  `<h1>${T3("Welcome to Jiyan","Jiyan'ga xush kelibsiz","Добро пожаловать в Jiyan")}</h1><p class="lead">${T3("Jiyan is a voice assistant for your Mac. Setup takes about two minutes.","Jiyan — Mac uchun ovozli yordamchi. Sozlash taxminan ikki daqiqa oladi.","Jiyan — голосовой помощник для Mac. Настройка займёт около двух минут.")}</p>
+   <div class="group">${item("key","#5e5ce6",T3("Talk to it","Gapiring","Говорите"),T3('Hold <span class="kbd">⌥ Space</span> and speak, or type.','<span class="kbd">⌥ Space</span> ni bosib turib gapiring.','Удерживайте <span class="kbd">⌥ Space</span> и говорите.'),"")}
+   ${item("cal","#ff9f0a",T3("Keep track","Kuzatish","Следить"),T3("Tasks, deadlines and reminders.","Vazifalar, muddatlar va eslatmalar.","Задачи, сроки и напоминания."),"")}
+   ${item("lock","#8e8e93",T3("Private","Maxfiy","Приватно"),T3("Speech and screen are processed on this Mac.","Ovoz va ekran shu Mac'da qayta ishlanadi.","Речь и экран обрабатываются на этом Mac."),"")}</div>
+   <div class="group">${item("wave","#30b0c7",T3("Language","Til","Язык"),T3("Used for the interface and replies.","Interfeys va javoblar uchun.","Для интерфейса и ответов."),'<select id="lg"><option value="uz">O\'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></select>')}</div>`,
+  `<h1>${T3("This Mac","Bu Mac","Этот Mac")}</h1><p class="lead">${T3("Jiyan chooses models that fit your Mac.","Jiyan Mac'ingizga mos modellarni tanlaydi.","Jiyan подбирает модели под ваш Mac.")}</p>
+   <div class="group">${item("screen","#636366","Chip",s.chip||"Apple Silicon","")}${item("brain","#636366",T3("Memory","Xotira","Память"),s.ramGB?s.ramGB+" GB":"—","")}
+   ${item("wave","#636366",T3("Speech recognition","Nutqni tanish","Распознавание речи"),"Whisper small · Uzbek model","")}${item("brain","#636366",T3("Assistant model","Yordamchi modeli","Модель"),(set.brain==="claude"?"Claude":(set.localModel||"Qwen3-VL 4B")),"")}</div>`,
+  `<h1>${T3("Download models","Modellarni yuklab olish","Загрузка моделей")}</h1><p class="lead">${T3("Downloaded once. After that, speech recognition works offline.","Bir marta yuklanadi. Keyin nutqni tanish internetsiz ishlaydi.","Загружаются один раз, затем распознавание работает офлайн.")}</p>
+   <div class="group">${item("wave","#30b0c7",T3("Speech and voices","Nutq va ovozlar","Речь и голоса"),"520 MB"+prog("stt-multi"),s.sttMulti?ok(T3("Installed","O'rnatilgan","Установлено")):`<button class="btn1" data-a="download:stt">${T3("Download","Yuklash","Скачать")}</button>`)}
+   ${item("brain","#5e5ce6",T3("Local assistant model","Mahalliy model","Локальная модель"),T3("3.3 GB · optional","3,3 GB · ixtiyoriy","3,3 ГБ · по желанию")+prog("llm"),s.llm?ok(T3("Installed","O'rnatilgan","Установлено")):`<button class="btn2" data-a="download:llm">${T3("Download","Yuklash","Скачать")}</button>`)}</div>`,
+  `<h1>${T3("Microphone","Mikrofon","Микрофон")}</h1><p class="lead">${T3("Jiyan only listens while you hold the shortcut, or after its name if you turn that on.","Jiyan faqat tugmani bosib turganingizda yoki nomini aytganingizda tinglaydi.","Jiyan слушает только пока вы держите сочетание клавиш.")}</p>
+   <div class="group">${perm("mic","#ff375f",T3("Microphone","Mikrofon","Микрофон"),T3("To hear your commands.","Buyruqlaringizni eshitish uchun.","Чтобы слышать команды."),s.mic==="granted","perm:mic")}</div>`,
+  `<h1>${T3("Permissions","Ruxsatlar","Разрешения")}</h1><p class="lead">${T3("Click Allow, then turn on Jiyan in System Settings. This page updates by itself.","Ruxsat bering, so'ng Tizim sozlamalarida Jiyan'ni yoqing. Sahifa o'zi yangilanadi.","Нажмите «Разрешить», затем включите Jiyan в Системных настройках.")}</p>
+   <div class="group">${perm("hand","#0a84ff","Accessibility",T3("Lets Jiyan press buttons and type in other apps.","Boshqa ilovalarda tugma bosish va yozish uchun.","Нажимать кнопки и печатать в других приложениях."),s.accessibility===true,"perm:accessibility")}
+   ${perm("screen","#bf5af2",T3("Screen Recording","Ekranni yozish","Запись экрана"),T3("Lets Jiyan read the screen when you ask.","So'raganingizda ekranni o'qish uchun.","Читать экран по вашей просьбе."),s.screen===true,"perm:screen")}
+   ${perm("bell","#ff453a",T3("Notifications","Bildirishnomalar","Уведомления"),T3("For deadline reminders.","Muddat eslatmalari uchun.","Для напоминаний о сроках."),s.notifications==="granted","perm:notifications")}</div>
+   <p class="note">${T3("Already on in System Settings but not shown as allowed? ","Sozlamalarda yoqilgan, lekin bu yerda ko'rinmayaptimi? ","Включено в настройках, но здесь не видно? ")}<a data-a="perm:reset:accessibility">${T3("Reset Accessibility","Qayta so'rash","Сбросить")}</a> · <a data-a="perm:reset:screen">${T3("Reset Screen Recording","Ekranni qayta so'rash","Сбросить запись экрана")}</a></p>`,
+  `<h1>${T3("Try a command","Buyruqni sinab ko'ring","Попробуйте команду")}</h1><p class="lead">${T3('Hold <span class="kbd">⌥ Space</span>, say one of these, then let go.','<span class="kbd">⌥ Space</span> ni bosib turing, birini ayting va qo\'yib yuboring.','Удерживайте <span class="kbd">⌥ Space</span>, скажите одну из фраз и отпустите.')}</p>
+   <div class="group">`+[["“Open Calculator”","open"],["“Add deadline Science fair on March 3”","add_item"],["“What's the best move?”",'chess']].map(c=>item("mic","#3a3a3c",c[0],c[1]==="chess"?T3("On Lichess or Chess.com","Lichess yoki Chess.com'da","На Lichess или Chess.com"):"",tried[c[1]]?ok(T3("Done","Bajarildi","Готово")):`<span class="stat">${T3("Not tried","Sinalmagan","Не опробовано")}</span>`)).join("")+`</div>`,
+  `<h1>${T3("Preferences","Sozlamalar","Настройки")}</h1><p class="lead">${T3("You can change these later in Settings.","Keyinroq Sozlamalarda o'zgartirishingiz mumkin.","Это можно изменить позже в настройках.")}</p>
+   <div class="group">${item("wave","#30b0c7",T3("Wake words","Chaqiruv so'zlari","Слова вызова"),T3("Say one to start Jiyan without the keyboard.","Klaviaturasiz chaqirish uchun.","Чтобы вызвать без клавиатуры."),`<input class="tx" id="sww" value="${(set.wakeWords||["jiyan"]).join(", ")}">`)}
+   ${item("key","#636366",T3("Open at login","Kirishda ochish","Открывать при входе"),"",`<span class="tog${set.startAtLogin?" on":""}" id="slog"></span>`)}
+   ${item("brain","#5e5ce6",T3("Assistant model","Yordamchi modeli","Модель"),T3("Claude uses your own account and is faster.","Claude o'z hisobingizdan foydalanadi.","Claude использует ваш аккаунт."),'<select id="sbr"><option value="local">'+T3("On this Mac","Shu Mac'da","На этом Mac")+'</option><option value="claude">Claude</option></select>')}</div>`];
  const rail=ST.map((n,i)=>`<div class="st${i===setupStep?" on":stepDone(i)?" done":""}" data-i="${i}"><i>${stepDone(i)&&i!==setupStep?"✓":i+1}</i>${stn(i)}</div>`).join("");
- $("setupBody").innerHTML=`<div class="win"><div class="rail"><div class="brandrow"><div class="logo"></div><div><b>Jiyan</b><small>Setup</small></div></div>${rail}<div class="foot">${E?"Jiyan runs locally. You can rerun setup any time from Settings.":""}</div></div>
-  <div class="main"><div class="body">${pages[setupStep]}</div><div class="nav">${setupStep>0?`<button id="sb">${E?"Back":"←"}</button>`:""}<span class="sp"></span><button id="sl">${E?"Do this later":lang==="uz"?"Keyinroq":"Позже"}</button><button class="go" id="sn">${setupStep<6?(E?"Continue":lang==="uz"?"Davom etish":"Продолжить"):(E?"Start using Jiyan":lang==="uz"?"Boshlash":"Начать")}</button></div></div></div>`;
- $("setupBody").parentElement.style.width="auto";
+ $("setupBody").innerHTML=`<div class="win"><div class="rail"><div class="brandrow"><div class="logo"></div><b>Jiyan</b></div>${rail}<div class="foot">${T3("You can run setup again from Settings.","Sozlashni Sozlamalardan qayta ishga tushirish mumkin.","Настройку можно повторить в Настройках.")}</div></div>
+  <div class="main"><div class="body">${pages[setupStep]}</div><div class="nav">${setupStep>0?`<button id="sb">${T3("Back","Orqaga","Назад")}</button>`:""}<span class="sp"></span><button class="ghost" id="sl">${T3("Skip","O'tkazib yuborish","Пропустить")}</button><button class="go" id="sn">${setupStep<6?T3("Continue","Davom etish","Продолжить"):T3("Done","Tayyor","Готово")}</button></div></div></div>`;
  document.querySelectorAll("#setup .st").forEach(e=>e.onclick=()=>{setupStep=+e.dataset.i;drawSetup()});
  document.querySelectorAll("#setup [data-a]").forEach(b=>b.onclick=()=>send({setup:b.dataset.a}));
  const lg=$("lg");if(lg){lg.value=lang;lg.onchange=()=>send({set:{language:lg.value}})}
