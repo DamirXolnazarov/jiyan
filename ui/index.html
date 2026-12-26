@@ -88,11 +88,11 @@ html body.mini #itxt,html body.mini #isl .x,html body.mini #isl .ig{display:none
 html body.mini #iorb{margin:-16px}
 
 /* first-run setup, laid out like Kelpie's: steps on the left, one task per page, live status pills */
-#setup{padding:0;background:rgba(2,5,4,.6)}
-#setup .win{position:absolute;inset:6vh 8vw;display:grid;grid-template-columns:260px 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
-#setup .rail{background:linear-gradient(180deg,rgba(20,40,30,.96),rgba(6,14,10,.98));padding:28px 18px;display:flex;flex-direction:column;gap:6px}
+#setup{padding:0;background:rgba(1,3,2,.82);backdrop-filter:blur(18px)}
+#setup .win{position:absolute;inset:6vh max(6vw,calc(50vw - 640px));font-size:15px;display:grid;grid-template-columns:260px 1fr;border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#setup .rail{background:radial-gradient(120% 60% at 20% 100%,rgba(47,158,107,.35),transparent 60%),linear-gradient(180deg,#14241b,#0a130e);padding:28px 18px;display:flex;flex-direction:column;gap:6px}
 #setup .brandrow{display:flex;gap:12px;align-items:center;margin-bottom:22px}
-#setup .logo{width:44px;height:44px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#bfffd9,var(--g) 45%,var(--g2));box-shadow:0 0 18px rgba(110,231,168,.45)}
+#setup .logo{width:46px;height:46px;border-radius:13px;background:#06120c;border:1px solid rgba(110,231,168,.35);box-shadow:0 0 22px rgba(110,231,168,.25);position:relative}#setup .logo:before{content:"";position:absolute;inset:9px;border-radius:50%;border:2px dashed rgba(110,231,168,.8)}#setup .logo:after{content:"";position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8ffe9,var(--g));box-shadow:0 0 10px var(--g)}
 #setup .brandrow b{display:block;font-size:1.15em}#setup .brandrow small{color:var(--mut)}
 #setup .st{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--mut);cursor:pointer}
 #setup .st.on{background:rgba(110,231,168,.12);color:var(--tx)}
@@ -100,13 +100,13 @@ html body.mini #iorb{margin:-16px}
 #setup .st.done i{background:rgba(110,231,168,.2);color:var(--g);border-color:transparent}
 #setup .st.on i{background:var(--g);color:#012;border-color:transparent;font-weight:700}
 #setup .rail .foot{margin-top:auto;color:var(--mut);font-size:.85em}
-#setup .main{background:rgba(10,14,12,.98);display:flex;flex-direction:column;min-height:0}
-#setup .body{flex:1;overflow:auto;padding:36px 44px}
-#setup h1{font-size:2em;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
-#setup .lead{color:var(--mut);margin-bottom:22px;max-width:760px;font-size:1.05em}
-#setup .box{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;background:rgba(255,255,255,.02)}
+#setup .main{background:#0a0f0c;display:flex;flex-direction:column;min-height:0}
+#setup .body{flex:1;overflow:auto;padding:52px 60px}
+#setup h1{font-size:2.3em;font-weight:700;letter-spacing:-.02em;margin-bottom:12px;line-height:1.15}
+#setup .lead{color:#c3d6cb;margin-bottom:28px;max-width:760px;font-size:1.12em;line-height:1.55}
+#setup .box{border:1px solid rgba(110,231,168,.16);border-radius:16px;padding:22px 24px;margin-bottom:16px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015))}
 #setup .box .hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#setup .box h3{font-size:1.1em}#setup .box p{color:var(--mut);margin:6px 0 12px}
+#setup .box h3{font-size:1.18em}#setup .box p{color:var(--mut);margin:6px 0 12px}
 #setup .pill{padding:4px 12px;border-radius:999px;font-size:.85em;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
 #setup .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 #setup .pill.ok{background:rgba(110,231,168,.14);color:var(--g)}#setup .pill.no{background:rgba(255,193,94,.14);color:var(--warn)}#setup .pill.unk{background:rgba(255,255,255,.06);color:var(--mut)}
@@ -125,6 +125,7 @@ html body.mini #iorb{margin:-16px}
 #setup .kv2{display:grid;grid-template-columns:160px 1fr;gap:8px 16px;color:var(--mut)}#setup .kv2 b{color:var(--tx);font-weight:500}
 #setup .try{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
 #setup .try .q{font-size:1.1em}#setup .try .pill{margin-left:auto}
+#setup .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}#setup .feat{border:1px solid rgba(110,231,168,.16);border-radius:16px;padding:20px;background:rgba(255,255,255,.025)}#setup .feat .ic{font-size:22px;margin-bottom:10px}#setup .feat b{display:block;margin-bottom:6px;font-size:1.05em}#setup .feat span{color:var(--mut);font-size:.95em;line-height:1.45}
 #setup input.tx{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:9px 12px;font:inherit;width:280px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style></head><body>
@@ -330,6 +331,7 @@ function drawSetup(){
    <p class="small">Switch already on but it still says “Not set up”? That switch belongs to an older copy of Jiyan. <a data-a="${reset}">Reset and ask again</a></p>`}</div>`;
  const pages=[
   `<h1>${E?"Meet Jiyan":lang==="uz"?"Jiyan bilan tanishing":"Знакомьтесь, Jiyan"}</h1><p class="lead">${E?"A voice assistant that runs on this Mac. Say what you want and it opens, clicks, types, tracks your deadlines and reads pages for you. Your voice and screen stay on this computer.":lang==="uz"?"Bu Mac'da ishlaydigan ovozli yordamchi. Nima kerakligini ayting: ochadi, bosadi, yozadi, muddatlarni kuzatadi, sahifalarni o'qiydi. Ovoz va ekran shu kompyuterda qoladi.":"Голосовой помощник, который работает на этом Mac. Голос и экран остаются на компьютере."}</p>
+   <div class="feats"><div class="feat"><div class="ic">🎙</div><b>${E?"Just talk":"Gapiring"}</b><span>${E?"Hold Option + Space or say “Jiyan”. Uzbek, Russian and English.":"Option + Space ni bosib turing yoki «Jiyan» deng."}</span></div><div class="feat"><div class="ic">🗓</div><b>${E?"Keeps track":"Kuzatib boradi"}</b><span>${E?"Deadlines, reminders, and what a website says you need to apply.":"Muddatlar, eslatmalar va ariza talablari."}</span></div><div class="feat"><div class="ic">🔒</div><b>${E?"Private by default":"Maxfiy"}</b><span>${E?"Voice and screen stay on this Mac. Sending and deleting wait for your click.":"Ovoz va ekran shu Mac'da qoladi."}</span></div></div>
    <div class="box"><div class="hd"><h3>${E?"Language":lang==="uz"?"Til":"Язык"}</h3></div><p>${E?"For the interface and replies.":""}</p><select id="lg"><option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></select></div>`,
   `<h1>${E?"This Mac":stn(1)}</h1><p class="lead">${E?"Jiyan picks models that fit, so the Mac stays fast.":""}</p><div class="box"><div class="kv2"><span>Chip</span><b>${s.chip||"Apple Silicon"}</b><span>Memory</span><b>${s.ramGB?s.ramGB+" GB":"?"}</b><span>Speech</span><b>Whisper small + Uzbek fine-tune (on device)</b><span>Brain</span><b>${set.localModel||"qwen3-vl:4b-instruct"} (local) · Claude optional</b><span>Voice</span><b>Piper, English and Russian (on device)</b></div></div>`,
   `<h1>${E?"Download the models":stn(2)}</h1><p class="lead">${E?"Once, with progress. After this Jiyan works offline.":""}</p>
@@ -341,7 +343,7 @@ function drawSetup(){
    permBox("Screen Recording",E?"Lets Jiyan see the screen when you ask it to read something or play chess.":"",s.screen===true?true:false,"perm:screen","perm:reset:screen")+
    permBox(E?"Notifications":"Notifications",E?"For deadline reminders.":"",s.notifications==="granted"?true:s.notifications==="ask"?null:false,"perm:notifications","perm:notifications:open"),
   `<h1>${E?"Try it":stn(5)}</h1><p class="lead">${E?"Hold Option + Space, say one of these, and let go. Or say “Jiyan” first.":""}</p>`+
-   [["“Open Calculator and press 7”","open"],["“Add deadline Science fair on March 3”","add_item"],["“What's the best move?” (on a chess site)","chess"]].map(c=>`<div class="try"><span class="q">${c[0]}</span>${tried[c[1]]?OK:UN}</div>`).join(""),
+   [["“Open Calculator and press 7”","open"],["“Add deadline Science fair on March 3”","add_item"],["“What's the best move?” (on a chess site)","chess"]].map(c=>`<div class="try"><span style="font-size:18px">🎙</span><span class="q">${c[0]}</span>${tried[c[1]]?OK:pill("unk",E?"Not tried yet":lang==="uz"?"Hali sinalmagan":"Ещё не пробовали")}</div>`).join(""),
   `<h1>${E?"Make it yours":stn(6)}</h1><p class="lead">${E?"You can change all of this later in Settings.":""}</p>
    <div class="box"><div class="hd"><h3>${E?"Wake words":"Wake words"}</h3></div><p>${E?"Say one of these to call Jiyan.":""}</p><input class="tx" id="sww" value="${(set.wakeWords||["jiyan"]).join(", ")}"></div>
    <div class="box"><div class="hd"><h3>${E?"Start at login":"Start at login"}</h3><span class="tog${set.startAtLogin?" on":""}" id="slog"></span></div></div>
