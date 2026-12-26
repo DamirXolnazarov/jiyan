@@ -312,6 +312,7 @@ enum Capabilities {
         let k = key.trimmingCharacters(in: CharacterSet(charactersIn: "@ ")).lowercased()
         for (name, v) in c {
             if let o = v as? [String: Any], let u = o["username"] as? String, (name.lowercased() == k || u.lowercased() == k) { return (u, o["name"] as? String) }
+            if let o = v as? [String: Any], o["username"] == nil, let n = o["name"] as? String, name.lowercased() == k || n.lowercased() == k { return ("", n) }   // known by Telegram name only
             if let u = v as? String, name.lowercased() == k || u.lowercased() == k { return (u, nil) }
         }
         return nil
@@ -351,8 +352,8 @@ enum Capabilities {
             if x.dry { print("DRY telegram [\(expected)]: \(text)"); return nil }
             guard trusted else { return needAX }
             x.onUI?("island")
-            if let c { NSWorkspace.shared.open(URL(string: "tg://resolve?domain=\(c.user)")!); Thread.sleep(forTimeInterval: 2.2) }
-            else {   // no saved username: search by name, open the first match, then check it really is that person
+            if let c, !c.user.isEmpty { NSWorkspace.shared.open(URL(string: "tg://resolve?domain=\(c.user)")!); Thread.sleep(forTimeInterval: 2.2) }
+            else {   // no saved username: open the chat by its name from the chat list, then check it really is that person
                 if let why = telegramOpenChat(expected) { return why }
                 Thread.sleep(forTimeInterval: 1.2)
             }
