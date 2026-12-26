@@ -589,6 +589,7 @@ final class Agent {
         - {"type":"research","topic":string}   (open a website and find requirements, application process and deadlines, e.g. "check the Blue Ocean competition requirements")
         - {"type":"email_draft","to":string,"subject":string,"body":string}   (opens a ready email in the mail app; never sends)  {"type":"email_check"}
         - {"type":"open_file","query":string}   (opens a document from the Mac by name, e.g. "open my physics essay")  {"type":"read_aloud"}   (reads the front document or page aloud)
+        - {"type":"youtube_play","query":string}   (plays the first YouTube result)
         - {"type":"quit_app","name":string}
         - {"type":"save_skill","name":string}  {"type":"run_skill","name":string}
         For a multi-step job return "plan":[{"title":string,"action":{...}}] instead of "actions"; it is shown to the user and runs only after they click Run.

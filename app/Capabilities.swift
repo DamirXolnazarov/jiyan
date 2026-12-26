@@ -17,6 +17,11 @@ enum Capabilities {
         registerKeys(); registerAX(); registerBrowser(); registerTelegram(); registerFiles(); registerMisc(); registerLearning(); Chess.register()
     }
 
+    /// The app the user is working in right now (never Jiyan itself).
+    static func frontApp() -> NSRunningApplication? {
+        if let f = NSWorkspace.shared.frontmostApplication, f.bundleIdentifier != Bundle.main.bundleIdentifier { lastExternal = f; return f }
+        return lastExternal
+    }
     /// Gives focus back to the app the user was in before Jiyan opened (keystrokes go to the frontmost app).
     static func focusTarget() {
         if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Bundle.main.bundleIdentifier { lastExternal?.activate() }
@@ -411,6 +416,15 @@ enum Capabilities {
             guard let app = apps.first(where: { let n = Executor.normalizeName($0.localizedName ?? ""); return n == want || n.hasPrefix(want) || (want.count >= 5 && editDistance(n, want) <= 1) }) else { return "(\(a.s("name") ?? "that app") isn't open)" }
             if x.dry { print("DRY quit_app \(app.localizedName ?? "")"); return nil }
             app.terminate(); return nil   // a normal quit: the app still asks about unsaved work
+        }
+        Executor.register("youtube_play", describe: { "Play “\($0.s("query") ?? "")” on YouTube" }) { a, x in
+            let q = a.s("query") ?? ""
+            guard let e = q.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed), let results = URL(string: "https://www.youtube.com/results?search_query=" + e) else { return nil }
+            // open the first video so it starts playing, not just the list of results
+            var target = results
+            if let page = Research.get(results)?.html, let m = page.firstMatch(of: /"videoId":"([A-Za-z0-9_-]{11})"/), let u = URL(string: "https://www.youtube.com/watch?v=\(m.1)") { target = u }
+            if x.dry { print("DRY youtube_play \(target.absoluteString)"); return nil }
+            x.onUI?("island"); NSWorkspace.shared.open(target); return nil
         }
         Executor.register("media", describe: { "\($0.s("mode") ?? "play") music" }) { a, x in
             let cmd = ["pause": "playpause", "play": "playpause", "next": "next track"][a.s("mode") ?? ""] ?? "playpause"

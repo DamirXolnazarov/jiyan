@@ -191,6 +191,11 @@ final class Router {
         if has(toks, ["pastga", "down", "вниз"]) && has(toks, ["sur", "scroll", "tush", "прокрут", "листай"]) { return r("Scrolling.", "Pastga.", "Вниз.", [Act("scroll", ["dir": "down"])]) }
         if has(toks, ["yuqoriga", "up", "вверх"]) && has(toks, ["sur", "scroll", "прокрут", "листай"]) { return r("Scrolling.", "Yuqoriga.", "Вверх.", [Act("scroll", ["dir": "up"])]) }
 
+        // "play lo-fi music on YouTube", "play Shape of You": a YouTube search, not the Music app
+        if has(toks, ["play", "ijro", "qo'y", "включи", "поставь"]) && (has(toks, ["youtube", "ютуб"]) || (toks.count >= 4 && !has(toks, ["move", "chess", "yurish", "ход"]))) {
+            let q = raw.split(separator: " ").map(String.init).filter { w in let n = Self.norm(w); return !["play", "ijro", "et", "qo'y", "включи", "поставь", "on", "in", "youtube", "ютуб", "da", "jiyan", "please", "some", "me", "a", "random"].contains(n) && !n.isEmpty }.joined(separator: " ")
+            if !q.isEmpty { return r("Playing \(q) on YouTube.", "YouTube'da \(q).", "Включаю \(q) на YouTube.", [Act("youtube_play", ["query": q])]) }
+        }
         // media
         if has(toks, ["musiqa", "music", "музык", "qo'shiq", "song", "трек", "песн", "spotify", "track"]) || (toks.count <= 2 && exact(toks, ["pause", "resume"])) {
             if has(toks, ["to'xtat", "toxtat", "pause", "stop", "останов", "пауза"]) { return r("Paused.", "To'xtatildi.", "Пауза.", [Act("media", ["mode": "pause"])]) }
@@ -263,7 +268,7 @@ final class Router {
 
         // open / search / sites
         if has(toks, wSearch) && toks.count >= 2 && !has(toks, wOpen) {
-            let q = raw.split(separator: " ").filter { w in !wSearch.contains { Self.norm(String(w)).hasPrefix($0) } && !["haqida", "internetda", "about", "for", "ни", "в"].contains(Self.norm(String(w))) }.joined(separator: " ")
+            let q = raw.split(separator: " ").filter { w in !wSearch.contains { Self.norm(String(w)).hasPrefix($0) } && !["haqida", "internetda", "about", "for", "ни", "в", "now", "please", "can", "you", "a", "the", "ok", "okay"].contains(Self.norm(String(w))) }.joined(separator: " ")
             if !q.isEmpty { return r("Searching: \(q)", "Qidiryapman: \(q)", "Ищу: \(q)", [Act("search_web", ["query": q])]) }
         }
         if has(toks, wOpen) && toks.count >= 2 {
