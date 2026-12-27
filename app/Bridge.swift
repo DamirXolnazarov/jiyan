@@ -161,6 +161,8 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in if self?.window.isVisible == true, self?.busy == false { self?.listen() } }
     }
+    /// A wake-up / reminder alarm firing: show the pill and say it.
+    func alarm(_ text: String) { if !window.isVisible { showIsland() }; deliver(Reply(text, spoken: text)) }
     func briefing() {
         let b = Briefing.text(tracker: tracker, name: (loadProfile()["name"] as? String) ?? ""); deliver(Reply(b.display, spoken: b.spoken))
         DispatchQueue.global().async { [weak self] in   // then the email part (reading Mail takes a few seconds)
@@ -194,6 +196,15 @@ final class UIHost: NSObject, WKScriptMessageHandler {
     var isMini: Bool { mode == .mini && window.isVisible }
 
     // MARK: push-to-talk
+
+    let barge = BargeIn()
+    private(set) var isTalking = false
+    /// You spoke (or clapped) over Jiyan: stop talking and listen.
+    func interrupt() {
+        jlog("interrupted"); barge.disarm(); isTalking = false
+        speaker.stop(); LocalTTS.stop(); busy = false; conversation = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.listen(preroll: true) }
+    }
 
     func talkDown() {
         guard !muted else { js("jiyan.notice(\(quote("Microphone is muted. Unmute it from the menu bar.")))"); return }
@@ -231,8 +242,24 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         }
     }
 
+    static let yesWords: Set<String> = ["yes", "yes send it", "send it", "send", "yes send", "confirm", "yes confirm", "do it", "yes do it", "go ahead", "yes go ahead", "yep", "yeah", "yeah send it", "sure", "ok send it", "okay send it", "yes please", "ok do it", "okay do it", "ha", "ha yubor", "yubor", "xa", "da", "да", "да отправь", "отправь", "давай", "подтверждаю"]
+    static let noWords: Set<String> = ["no", "nope", "cancel", "don't", "dont", "don't send it", "do not send it", "no don't", "stop", "never mind", "nevermind", "yo'q", "yoq", "нет", "отмена", "не надо"]
+    var awaiting: (id: String, at: Date)?
+
     func ask(_ text: String) {
         idleHide?.cancel()
+        // a spoken answer to the card on screen
+        if let a = awaiting {
+            awaiting = nil
+            let t = Router.norm(Agent.stripWake(text)).trimmingCharacters(in: .whitespaces)
+            js("hideConfirm()"); islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }
+            if Date().timeIntervalSince(a.at) < 60, Self.yesWords.contains(t) {
+                jlog("approved by voice: \(t)"); busy = true; js("jiyan.setState('thinking')")
+                agent.confirm(a.id) { [weak self] r in self?.deliver(r) }; return
+            }
+            agent.cancelPending()
+            if Self.noWords.contains(t) { deliver(Reply("Cancelled.", spoken: "Okay, I won't.")); return }
+        }
         busy = true; js("jiyan.setState('thinking')")
         let t0 = Date(); jlog("user: \(text)")
         agent.handle(text) { [weak self] reply in
@@ -245,7 +272,16 @@ final class UIHost: NSObject, WKScriptMessageHandler {
     func deliver(_ r: Reply) {
         pushData()
         if !r.display.isEmpty { js("jiyan.reply(\(quote(r.display)))") }   // text never waits for audio
-        if let p = r.pending { showConfirm(p); busy = false; return }
+        if let p = r.pending {
+            showConfirm(p); busy = false
+            guard Settings.shared.d.voiceApproval, p.voiceOK else { return }
+            awaiting = (p.id, Date()); conversation = true   // listen for "yes" / "no"
+            let q = r.spoken.isEmpty ? "Should I go ahead?" : r.spoken
+            if !speaker.speak(q, onStart: {}, done: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.listen() } }) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.listen() }
+            }
+            return
+        }
         if !r.choices.isEmpty {   // search results: a card with Open buttons, and the pill stays until you choose
             idleHide?.cancel()
             islandHeight = CGFloat(150 + min(5, r.choices.count) * 34); if mode == .island { window.setFrame(islandFrame, display: true) }
@@ -260,7 +296,13 @@ final class UIHost: NSObject, WKScriptMessageHandler {
             if self.conversation { self.listen() }
         }
         if r.spoken.isEmpty { if r.quick { NSSound(named: "Tink")?.play() }; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: next); return }
-        if !speaker.speak(r.spoken, onStart: {}, done: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: next) }) {
+        isTalking = true; barge.onBarge = { [weak self] in self?.interrupt() }
+        let started = speaker.speak(r.spoken, onStart: { [weak self] in self?.barge.arm() }, done: { [weak self] in
+            guard let self, self.isTalking else { return }   // interrupted: interrupt() already took over
+            self.isTalking = false; self.barge.disarm()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: next) })
+        if !started {
+            isTalking = false
             if detectLang(r.spoken) == .uz, Settings.shared.d.voiceReplies, !uzNotice { uzNotice = true; js("jiyan.notice(\(quote("There is no local Uzbek voice yet, so Uzbek replies are text only. English and Russian are spoken.")))") }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: next)   // no local voice for this language: text only
         }
@@ -270,7 +312,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         pendingShown = Date()
         islandHeight = CGFloat(220 + p.lines.count * 22 + (p.preview == nil ? 0 : 70))
         if mode == .island { window.setFrame(islandFrame, display: true) } else if !window.isVisible { showIsland() }
-        json("jiyan.confirm", ["id": p.id, "lines": p.lines, "dest": p.destination as Any, "preview": p.preview as Any, "plan": p.isPlan])
+        json("jiyan.confirm", ["id": p.id, "lines": p.lines, "dest": p.destination as Any, "preview": p.preview as Any, "plan": p.isPlan, "voice": Settings.shared.d.voiceApproval && p.voiceOK])
     }
 
     // MARK: messages from the page
@@ -291,10 +333,11 @@ final class UIHost: NSObject, WKScriptMessageHandler {
             guard b["trusted"] as? Bool == true, Date().timeIntervalSince(pendingShown) > 0.6 else { jlog("confirm ignored (untrusted or too fast)"); return }
             islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }
             busy = true; js("jiyan.setState('thinking')")
+            awaiting = nil
             agent.confirm(id) { [weak self] r in self?.deliver(r) }
         }
         if let n = b["openFound"] as? Int { islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }; agent.handle("open number \(n + 1)") { [weak self] r in self?.deliver(r) } }
-        if b["cancel"] != nil { agent.cancelPending(); islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
+        if b["cancel"] != nil { awaiting = nil; agent.cancelPending(); islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }; js("jiyan.reply(\(quote("Cancelled.")))") }
         if let s = b["set"] as? [String: Any] { applySettings(s) }
         if let a = b["setup"] as? String { Setup.handle(a, host: self) }
     }
@@ -317,6 +360,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
             case "sttModel": d.sttModel = v as? String ?? d.sttModel
             case "wakeWords": d.wakeWords = (v as? [String]) ?? d.wakeWords
             case "morningBriefing": d.morningBriefing = v as? Bool ?? d.morningBriefing
+            case "voiceApproval": d.voiceApproval = v as? Bool ?? d.voiceApproval
             case "checkUpdates": d.checkUpdates = v as? Bool ?? d.checkUpdates
             default: break
             }

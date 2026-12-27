@@ -2,7 +2,7 @@ import AVFoundation
 import Speech
 import NaturalLanguage
 
-/// Records one utterance from the shared mic stream: starts at first voice, ends after ~1.1 s of silence.
+/// Records one utterance from the shared mic stream: starts at first voice, ends after ~1.6 s of silence.
 final class UtteranceRecorder {
     private var file: AVAudioFile?
     private(set) var url: URL?
@@ -53,18 +53,42 @@ final class UtteranceRecorder {
         let n = Int(buf.frameLength); var s: Float = 0
         for i in 0..<n { s += ch[i] * ch[i] }
         let rms = (s / Float(n)).squareRoot(), now = Date()
-        let voice = rms > max(floor * 3.5, 0.015)
+        // once someone is talking, a quieter level still counts as talking (people trail off, or stand a metre or two away)
+        let voice = started ? rms > max(floor * 2.2, 0.006) : rms > max(floor * 3.2, 0.010)
         if !voice { floor = floor * 0.98 + rms * 0.02 }
         if voice { lastVoice = now; if !started { started = true; file = try? AVAudioFile(forWriting: url!, settings: buf.format.settings); for b in ring.suffix(5) { try? file?.write(from: b) } } }   // include ~0.5 s before the voice began
         if manual && !started { started = true; file = try? AVAudioFile(forWriting: url!, settings: buf.format.settings) }
         if started { try? file?.write(from: buf) }
         let silent = now.timeIntervalSince(lastVoice)
         if manual { if now.timeIntervalSince(began) > 30 { finishLocked() }; return }
-        if (started && silent > 1.1) || now.timeIntervalSince(began) > 20 || (!started && silent > 5) {
+        if (started && silent > 1.6) || now.timeIntervalSince(began) > 20 || (!started && silent > 5) {
             active = false; file = nil
             let u = started ? url : nil, cb = onDone; onDone = nil
             DispatchQueue.main.async { cb?(u) }
         }
+    }
+}
+
+/// Notices you talking over Jiyan. Its own voice comes back through the mic too, so this only fires when the level
+/// stays well above how loud Jiyan's own speech has been (a loud "stop" or "wait"), for 0.4 s.
+final class BargeIn {
+    var onBarge: (() -> Void)?
+    private var armed = false, since = Date(), loud: TimeInterval = 0, last = Date()
+    private var levels: [Float] = []
+    private let lock = NSLock()
+    func arm() { lock.lock(); armed = true; since = Date(); loud = 0; levels.removeAll(); lock.unlock() }
+    func disarm() { lock.lock(); armed = false; lock.unlock() }
+    func feed(_ buf: AVAudioPCMBuffer) {
+        lock.lock(); defer { lock.unlock() }
+        guard armed, let ch = buf.floatChannelData?[0] else { return }
+        let n = Int(buf.frameLength); var s: Float = 0
+        for i in 0..<n { s += ch[i] * ch[i] }
+        let rms = (s / Float(max(1, n))).squareRoot(), now = Date(), dt = now.timeIntervalSince(last); last = now
+        levels.append(rms); if levels.count > 400 { levels.removeFirst(levels.count - 400) }
+        guard now.timeIntervalSince(since) > 0.7, levels.count > 30 else { return }
+        let echo = levels.sorted()[Int(Double(levels.count) * 0.9)]   // how loud Jiyan's own voice is in the mic
+        if rms > max(echo * 2.2, 0.05) { loud += min(dt, 0.05) } else { loud = max(0, loud - min(dt, 0.05) * 0.5) }
+        if loud > 0.4 { armed = false; DispatchQueue.main.async { self.onBarge?() } }
     }
 }
 

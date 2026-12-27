@@ -6,6 +6,8 @@ import UserNotifications
 /// Every one is registered in the Executor allowlist; nothing here runs unless the Agent asks for it by name.
 enum Capabilities {
     static var lastExternal: NSRunningApplication?
+    static var tracker: Tracker?                     // set by the app so actions can read your list
+    static var onAlarm: ((String) -> Void)?
     static var lastFound: [String] = []   // results of the last file search, for "open number 2"
     static var foundAt = Date.distantPast
     static weak var agent: Agent?
@@ -380,6 +382,28 @@ enum Capabilities {
             let found = r.out.split(separator: "\n").filter { !$0.contains("/Library/") }.prefix(5)
             return found.isEmpty ? "(no files named “\(q)”)" : "Found: " + found.joined(separator: "; ")
         }
+        Executor.register("evening", describe: { _ in "Check what's still due before you stop" }) { _, x in
+            if x.dry { print("DRY evening"); }
+            return Evening.check(Capabilities.tracker ?? Tracker(), name: (loadProfile()["name"] as? String) ?? "")
+        }
+        Executor.register("open_mentioned", describe: { _ in "Open the thing we just talked about" }) { _, x in
+            if x.dry { print("DRY open_mentioned \(Evening.mentioned?.title ?? "-")"); return nil }
+            x.onUI?("island"); let r = Evening.openMentioned(); return r.isEmpty ? nil : r
+        }
+        Executor.register("wake_at", describe: { "Wake you at \($0.args["h"] ?? "?"):\($0.args["m"] ?? "00")" }) { a, x in
+            let h = (a.args["h"] as? Int) ?? 0, m = (a.args["m"] as? Int) ?? 0
+            guard let d = Evening.next(h: h, m: m, ampm: a.s("ampm"), morning: a.args["morning"] as? Bool ?? false) else { return "(That time doesn't work.)" }
+            let what = a.s("text") ?? Evening.mentioned.map { "Good morning. Time to finish your \($0.title)." } ?? "Good morning. Time to get up."
+            let f = DateFormatter(); f.dateFormat = Calendar.current.component(.minute, from: d) == 0 ? "h a" : "h:mm a"
+            if !x.dry { Evening.alarm(at: d, text: what) { t in Capabilities.onAlarm?(t) } } else { print("DRY wake_at \(d)") }
+            return "Reminder set for \(f.string(from: d))."
+        }
+        Executor.register("like_post", describe: { _ in "Like the video or post on the page" }) { _, x in
+            if x.dry { print("DRY like_post"); return nil }
+            guard trusted else { return needAX }
+            x.onUI?("island"); Thread.sleep(forTimeInterval: 0.4)
+            return Evening.like()
+        }
         Executor.register("email_summary", describe: { _ in "Check your email and cold-email replies" }) { _, x in
             if x.dry { print("DRY email_summary"); return nil }
             if Outreach.load().isEmpty { _ = Outreach.importLog() }
@@ -405,8 +429,8 @@ enum Capabilities {
             let hits = SmartFind.search(q)
             Capabilities.lastFound = hits.map { $0.path }
             if hits.isEmpty { return "(I couldn't find anything like “\(q)”. Tell me roughly what it is: a movie, a song, a document…)" }
-            if hits.count == 1 || (hits[0].score >= 3 && hits[0].score > (hits.count > 1 ? hits[1].score + 1.5 : 0)), a.args["open"] as? Bool == true {
-                if !x.dry { x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: hits[0].path)) }
+            if a.args["open"] as? Bool == true, hits.count == 1 || hits[0].score > hits[1].score + 0.5 {   // "play the movie": no need to ask when one clearly fits
+                if !x.dry { x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: hits[0].path)); Evening.playFullscreen(hits[0].path) }
                 return "Opened \(URL(fileURLWithPath: hits[0].path).lastPathComponent)."
             }
             if !x.dry { DispatchQueue.main.async { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: hits[0].path)]) } }   // show it in Finder
@@ -417,7 +441,8 @@ enum Capabilities {
             guard n >= 1, n <= Capabilities.lastFound.count else { return "(There's no result number \(n). Search again first.)" }
             let p = Capabilities.lastFound[n - 1]
             if x.dry { print("DRY open_found \(p)"); return nil }
-            x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: p)); return "Opened \(URL(fileURLWithPath: p).lastPathComponent)."
+            x.onUI?("island"); NSWorkspace.shared.open(URL(fileURLWithPath: p)); Evening.playFullscreen(p)
+            return Evening.videoExts.contains(URL(fileURLWithPath: p).pathExtension.lowercased()) ? "Playing." : "Opened \(URL(fileURLWithPath: p).lastPathComponent)."
         }
         Executor.register("open_file", describe: { "Open the file “\($0.s("query") ?? "")”" }) { a, x in
             let q = (a.s("query") ?? "").trimmingCharacters(in: .whitespaces); if q.isEmpty { return nil }

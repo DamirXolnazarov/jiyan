@@ -60,6 +60,34 @@ final class Router {
         // taught phrases first: they are the user's own shortcuts
         if let al = Aliases.match(text) { let m = L("OK.", "Xo'p.", "Хорошо.", lang); return Route(acts: al.acts, display: m, spoken: m) }
 
+        // the evening: "I'm done for today", "goodnight"
+        let lraw = raw.lowercased().replacingOccurrences(of: "’", with: "'")
+        if lraw.firstMatch(of: /\b(i'?m|i am) (done|finished|off) (for )?(today|tonight|the day|the night)\b/) != nil || lraw.firstMatch(of: /^(\W*(jiyan|jarvis)\W*)?(good ?night|that'?s it for today|i'?m going to (bed|sleep))\b/) != nil {
+            return Route(acts: [Act("evening")], display: "", spoken: "")
+        }
+        // "wake me at 7:30", "remind me at 8 pm to call Mom"
+        if let m = lraw.firstMatch(of: /\b(wake me(?: up)?|set (?:an |my )?alarm|remind me)(?: tomorrow)? (?:at|for) (\d{1,2})(?:[:.](\d{2})| (\d{2})(?!\d))? ?(a\.? ?m\.?|p\.? ?m\.?)?(?: tomorrow)?(?: to (.+?))?[.!]?$/) {
+            var args: [String: Any] = ["h": Int(m.2) ?? 0, "m": Int(m.3 ?? m.4 ?? "0") ?? 0, "morning": !m.1.hasPrefix("remind")]
+            if let a = m.5 { args["ampm"] = String(a).replacingOccurrences(of: ".", with: "").replacingOccurrences(of: " ", with: "") }
+            if let t = m.6 { args["text"] = "Reminder: " + String(t) }
+            return Route(acts: [Act("wake_at", args)], display: "", spoken: "")
+        }
+        // "open it" right after Jiyan mentioned something (a deadline)
+        let bare = text.replacingOccurrences(of: #"^((ugh|okay|ok|fine|alright|yes|yeah|uh|um|so|then|ha|and)\s+)+"#, with: "", options: .regularExpression)
+        if Evening.mentioned != nil, Date().timeIntervalSince(Evening.mentionedAt) < 300, Evening.mentionedAt > Capabilities.foundAt,
+           ["open it", "open it up", "open that", "open the file", "open the document", "show me", "show it", "och", "ochib ber", "открой", "открой его"].contains(bare) {
+            return r("Opening it.", "Ochyapman.", "Открываю.", [Act("open_mentioned")])
+        }
+        // "like this video" (the post open in the browser)
+        if lraw.firstMatch(of: /\blike (this|the|that) (video|post|reel|photo|short)\b/) != nil, lraw.firstMatch(of: /\b(do|did|would) you like|\bi like\b/) == nil {
+            return r("Liking it.", "Layk bosyapman.", "Ставлю лайк.", [Act("like_post")])
+        }
+        // "text Aziz I can't come tonight"
+        if let m = raw.firstMatch(of: /^(?:\W*(?:jiyan|jarvis)\W+)?(?:text|message|tell|write to) ([A-Za-zА-Яа-яЁёʻ'’-]{2,20})(?: on telegram)?[,:]? (?:that |saying )?(.{2,300}?)[.!]?$/.ignoresCase()),
+           !["me", "him", "her", "them", "it", "everyone", "the", "my", "a"].contains(m.1.lowercased()) {
+            var msg = String(m.2); msg = msg.prefix(1).uppercased() + msg.dropFirst()
+            return Route(acts: [Act("telegram_message", ["to": String(m.1), "text": msg])], display: "Send it?", spoken: "Send it?")
+        }
         // teaching: "when I say study mode, open Notes and mute the volume"
         if let m = Self.teachPattern.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)) ?? Self.teachNoComma.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)),
            let pr = Range(m.range(at: 1), in: raw), let cr = Range(m.range(at: 2), in: raw) {
@@ -111,7 +139,7 @@ final class Router {
         }
         // "yes, open it" right after a search
         if !Capabilities.lastFound.isEmpty, Date().timeIntervalSince(Capabilities.foundAt) < 180,
-           ["yes", "yes open it", "open it", "open", "yeah", "yep", "sure", "ha", "ha och", "och", "да", "открой", "yes please", "ok open it", "okay open it"].contains(text) {
+           ["yes", "yes open it", "open it", "open", "yeah", "yep", "sure", "ha", "ha och", "och", "да", "открой", "yes please", "ok open it", "okay open it", "play it", "yes play it", "play", "yeah play it", "ok play it", "okay play it", "watch it"].contains(text) {
             return r("Opening it.", "Ochilmoqda.", "Открываю.", [Act("open_found", ["n": 1])])
         }
         // "open number 2" / "the first one" after a file search
@@ -122,12 +150,17 @@ final class Router {
         }
         // smart file search: "find the Project Hail Mary movie", "where is my physics essay"
         if has(toks, ["find", "where", "search", "look", "qayerda", "где", "найди"]) && (has(toks, ["movie", "film", "video", "song", "music", "photo", "picture", "file", "files", "document", "pdf", "essay", "presentation", "slides", "spreadsheet", "downloaded", "textbook", "book", "notes", "worksheet", "homework", "assignment", "kino", "fayl", "kitob", "фильм", "файл", "учебник"]) || (has(toks, ["my", "mening", "мой", "мою"]) && !has(toks, ["phone", "iphone", "keys", "location", "email", "emails", "mail"]))) {
-            return r("Searching your Mac…", "Mac'ingizdan qidiryapman…", "Ищу на Mac…", [Act("smart_find", ["query": raw])])
+            let play = has(toks, ["play", "watch", "qo'y", "включи"])
+            return r("Searching your Mac…", "Mac'ingizdan qidiryapman…", "Ищу на Mac…", [Act("smart_find", play ? ["query": raw, "open": true] : ["query": raw])])
         }
-        if has(toks, wOpen) && has(toks, ["movie", "film", "video", "kino", "фильм"]) {
+        if has(toks, wOpen + ["play", "watch", "start", "qo'y", "включи"]) && has(toks, ["movie", "film", "video", "kino", "фильм"]) {
             return r("Looking for it…", "Qidiryapman…", "Ищу…", [Act("smart_find", ["query": raw, "open": true])])
         }
         // documents: "open my physics essay document", "read this for me", "summarise this page"
+        if has(toks, ["read"]) && has(toks, ["paragraph", "abzas", "абзац"]) && toks.count <= 8 {
+            let part = has(toks, ["first", "birinchi", "первый"]) ? "first" : has(toks, ["second", "ikkinchi", "второй"]) ? "second" : "last"
+            return Route(acts: [Act("read_aloud", ["part": part])], display: "", spoken: "")
+        }
         if has(toks, ["read"]) && has(toks, ["this", "it", "page", "document", "aloud", "me", "article", "pdf"]) && toks.count <= 6 && !has(toks, ["screen", "chat", "message"]) { return r("Reading.", "O'qiyapman.", "Читаю.", [Act("read_aloud")]) }
         if has(toks, ["summar", "summaris", "summariz", "xulosa", "кратко", "резюм"]) && toks.count <= 8 { return r("Let me look.", "Qarab ko'raman.", "Сейчас посмотрю.", [Act("look_screen")]) }
         if has(toks, wOpen), has(toks, ["document", "file", "doc", "pdf", "essay", "fayl", "hujjat", "документ", "файл", "presentation", "spreadsheet"]) {
@@ -283,7 +316,7 @@ final class Router {
         }
         if has(toks, wDone), toks.count >= 2 {
             let q = toks.filter { t in !wDone.contains { t.hasPrefix($0) } && !["task", "vazifa", "ni", "the"].contains(t) }.joined(separator: " ")
-            if !q.isEmpty { return r("Marked done.", "Bajarildi deb belgilandi.", "Отмечено как выполненное.", [Act("complete", ["match": q])]) }
+            if !q.isEmpty, !has(toks, ["today", "tonight", "bugun"]) { return r("Marked done.", "Bajarildi deb belgilandi.", "Отмечено как выполненное.", [Act("complete", ["match": q])]) }
         }
         let asksList = (has(toks, ["что"]) && has(toks, ["сегодня", "дел", "задач", "нужно", "делать"]) && has(toks, ["меня", "мне", "у"])) || (has(toks, ["qilishim", "kerak", "due", "deadline", "muddat", "срок", "дела", "задачи", "vazifalarim", "vazifalar"]) || (has(toks, ["what's", "whats", "what"]) && has(toks, ["todo", "do", "due", "tasks", "list"]))) && !has(toks, wAdd) && !has(toks, ["qo'sh", "add"])
         if asksList && toks.count <= 8 { return listTasks(lang) }

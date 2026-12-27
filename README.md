@@ -15,7 +15,9 @@ Hold **Option+Space** (or clap twice, or say "Jiyan"), say what you want, let go
 - **Controls your Mac:** opens and closes apps, folders and sites, presses buttons, types, scrolls, takes a photo, plays a YouTube video.
 - **Reads for you:** your screen, a document, a web page. Researches a competition or program and pulls out the deadlines and steps.
 - **Email outreach:** counts unread mail and replies to your cold emails (through Apple Mail), reminds you of follow-ups, and can have ChatGPT (in your Chrome) write the next batch, saved as drafts. It never sends.
-- **Telegram:** opens a chat and writes a message after you click to confirm.
+- **Telegram:** “text Aziz I can't come tonight” writes it and asks “Send it?”; say yes.
+- **Your evening:** “I'm done for today” tells you what's still due; “open it”, “read me the last paragraph” (highlighted on screen), “wake me at 7:30”.
+- **Interrupt any time:** talk over it loudly, clap twice, or hold Option+Space.
 - **Chess:** reads the board on Lichess or Chess.com and tells you the best move (Stockfish).
 - **Learns you:** "when I say study mode, open Notion and close Telegram". The screen shows the commands you use most.
 
@@ -26,7 +28,7 @@ Hold **Option+Space** (or clap twice, or say "Jiyan"), say what you want, let go
 - **Uzbek speech works locally.** A fine-tuned Whisper model (Apache-2.0) runs on the Mac through whisper.cpp. No account, no key, no upload.
 - **Common commands need no AI model.** About 30 everyday commands (open an app, volume, shortcuts, tasks, reminders) are handled by a small rule-based router in milliseconds, in Uzbek (Latin and Cyrillic), Russian and English.
 - **The brain is local by default** (Qwen3-VL 4B through Ollama). Claude is an optional online brain that uses your own account and is clearly labelled.
-- **Safe by construction.** Jiyan can only do actions from a fixed list. Sending, deleting and anything influenced by text from a web page or the screen waits for your click. It never types passwords, pays, or submits applications.
+- **Safe by construction.** Jiyan can only do actions from a fixed list. Sending and deleting wait for your OK: say “yes” (or click). Anything suggested by text on a web page or the screen still needs a click, so a page can't talk Jiyan into acting. It never types passwords, pays, or submits applications.
 
 ## Privacy
 

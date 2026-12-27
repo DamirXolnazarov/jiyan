@@ -31,6 +31,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiated, reason: "always-on listening")
 
         host = UIHost(tracker: tracker)
+        Capabilities.tracker = tracker
+        Capabilities.onAlarm = { [weak self] t in DispatchQueue.main.async { self?.host.alarm(t) } }
         buildMenu()
         Update.schedule { [weak self] in
             guard let self, let u = Update.available, let menu = self.status.menu else { return }
@@ -51,8 +53,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clap.onDoubleClap = { [weak self] in DispatchQueue.main.async {
             guard Settings.shared.d.clapEnabled, self?.host.isMuted == false else { return }
             jlog("double clap, visible=\(self?.host.window.isVisible ?? false)")
+            if self?.host.isTalking == true { self?.host.interrupt(); return }
             if self?.host.window.isVisible == false || self?.host.isMini == true || self?.host.mode == .island { self?.host.openFull() } } }
-        clap.onBuffer = { [weak self] b in self?.host.recorder.feed(b); self?.host.wake.feed(b); self?.host.wwake.feed(b) }
+        clap.onBuffer = { [weak self] b in self?.host.recorder.feed(b); self?.host.wake.feed(b); self?.host.wwake.feed(b); self?.host.barge.feed(b) }
         host.wwake.onWake = { [weak self] rest in self?.host.woke(rest) }
         host.wake.onWake = { [weak self] in jlog("wake word"); self?.host.show(fromWake: true) }
         DistributedNotificationCenter.default().addObserver(forName: .init("uz.jiyan.show"), object: nil, queue: .main) { [weak self] _ in jlog("show via notification"); self?.host.show() }

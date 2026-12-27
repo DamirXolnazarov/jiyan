@@ -212,6 +212,14 @@ final class Agent {
         remember(userText, say, acts)
         if acts.contains(where: { $0.type == "look_screen" }) { lookAtScreen(userText, lang: lang, completion: completion); return }
         if acts.contains(where: { $0.type == "browser_read" }) { readPage(userText, lang: lang, completion: completion); return }
+        if let ra = acts.first(where: { $0.type == "read_aloud" }), let part = ra.s("part") {
+            onUI?("island")
+            DispatchQueue.global().async {
+                let p = Evening.paragraph(part)
+                DispatchQueue.main.async { completion(p.map { Reply($0, spoken: $0) } ?? Reply(L("I couldn't find a document to read.", "O'qish uchun hujjat topmadim.", "Не нашёл документ.", lang))) }
+            }
+            return
+        }
         if acts.contains(where: { $0.type == "read_aloud" }) {
             onUI?("island")
             DispatchQueue.global().async {
@@ -248,6 +256,10 @@ final class Agent {
         if !now.isEmpty { lastActs = now }
         if !rejected.isEmpty { notes.append(L("I can't do that.", "Buni qila olmayman.", "Я этого не умею.", lang)) }
         let searched = now.contains { ["smart_find", "open_file"].contains($0.type) }
+        if now.contains(where: { ["evening", "wake_at", "like_post"].contains($0.type) }), let n = notes.first(where: { !$0.hasPrefix("(") }) {
+            Capabilities.foundAt = .distantPast
+            completion(Reply(n, spoken: n)); return
+        }
         let notOpen = notes.count == 1 && notes[0].hasSuffix("isn't open)")   // "Closing X. (X isn't open)" -> "X isn't open."
         if notOpen { notes[0] = String(notes[0].dropFirst().dropLast()) + "." }
         let say = notOpen ? "" : say, voice: String? = notOpen ? "" : voice
@@ -256,11 +268,12 @@ final class Agent {
                                            : ([voice ?? say] + notes.filter { $0.count < 80 && !$0.hasPrefix("(") }).filter { !$0.isEmpty }.joined(separator: " "), quick: quick && notes.isEmpty)
         if searched, !Capabilities.lastFound.isEmpty, notes.contains(where: { $0.hasSuffix("Should I open it?") }) { reply.choices = Capabilities.lastFound; Capabilities.foundAt = Date() }
         if !wait.isEmpty {
-            let p = Pending(acts: wait, lines: wait.map { exec.describe($0) }, destination: nil)
+            var p = Pending(acts: wait, lines: wait.map { exec.describe($0) }, destination: nil); p.voiceOK = !untrusted
             pending = p; reply.pending = p
             // the model's own sentence may claim the job is already done: show a neutral line until the user clicks
             reply.display = L("I need your confirmation before I do this:", "Buni bajarishdan oldin tasdig'ingiz kerak:", "Мне нужно ваше подтверждение:", lang)
-            reply.spoken = reply.display
+            reply.spoken = wait.contains { ["telegram_message", "message_open_chat"].contains($0.type) } ? L("Send it?", "Yuboraymi?", "Отправить?", lang)
+                         : !p.voiceOK ? reply.display : L("Should I go ahead?", "Bajaraymi?", "Выполнить?", lang)
         }
         completion(reply)
     }
@@ -342,7 +355,7 @@ final class Agent {
 
     // MARK: step-by-step loop: look, take ONE action, look again (no live video; the screen is read only when needed)
 
-    static let loopAllowed: Set<String> = ["smart_find", "open_found", "open_file", "press", "set_value", "menu", "keys", "telegram_open", "click_text", "ax_click", "ax_type", "key", "scroll", "open_app", "open_url", "search_web", "set_volume", "media", "browser_open"]
+    static let loopAllowed: Set<String> = ["like_post", "smart_find", "open_found", "open_file", "press", "set_value", "menu", "keys", "telegram_open", "click_text", "ax_click", "ax_type", "key", "scroll", "open_app", "open_url", "search_web", "set_volume", "media", "browser_open"]
 
     private func observe() -> String {
         if ProcessInfo.processInfo.environment["JIYAN_MOCK_LOOP"] != nil { return "STUB OBSERVATION" }
@@ -636,6 +649,7 @@ final class Agent {
         - {"type":"chess_best","play":bool?}  {"type":"chess_move","move":string}  {"type":"chess_calibrate"}   (chess on the screen: best move, play a spoken move, learn a board)
         - {"type":"research","topic":string}   (open a website and find requirements, application process and deadlines, e.g. "check the Blue Ocean competition requirements")
         - {"type":"email_draft","to":string,"subject":string,"body":string}   (opens a ready email in the mail app; never sends)  {"type":"email_check"}
+        - {"type":"evening"}   (user is stopping for the day: says what is still due)  {"type":"wake_at","h":number,"m":number,"ampm":"am|pm"?,"text":string?}  {"type":"like_post"}   (likes the video/post open in the browser)  {"type":"read_aloud","part":"last|first|second"?}
         - {"type":"email_summary"}   (unread mail, replies to cold emails, follow-ups due)  {"type":"chatgpt_batch","count":number}   (ChatGPT in Chrome writes the next outreach emails; saved as Mail drafts, never sent)
         - {"type":"smart_find","query":string,"open":bool?}   (finds files even when the name is unknown, by kind: a movie is a long, big video; songs, photos, documents)  {"type":"open_found","n":number}   (opens result n of the last search)
         - {"type":"open_file","query":string}   (opens a document from the Mac by name, e.g. "open my physics essay")  {"type":"read_aloud"}   (reads the front document or page aloud)

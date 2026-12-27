@@ -292,7 +292,8 @@ let confirmId=null;
 function showConfirm(c){confirmId=c.id;setState("confirm");$("cTitle").textContent=c.plan?t("cTitle")+" ("+c.lines.length+")":t("cTitle");
   $("cLines").innerHTML=c.lines.map(()=>"<li></li>").join("");[...document.querySelectorAll("#cLines li")].forEach((e,i)=>e.textContent=c.lines[i]);
   $("cDest").textContent=c.dest?t("dest")+c.dest:"";$("cPrev").style.display=c.preview?"block":"none";$("cPrev").textContent=c.preview||"";
-  $("noBtn").textContent=t("no")+"  (Esc)";$("okBtn").textContent=t("ok")+"  (⏎)";$("confirm").style.display="block";fitIsland()}
+  $("noBtn").textContent=t("no")+"  (Esc)";$("okBtn").textContent=t("ok")+"  (⏎)";
+  if(c.voice)$("cDest").textContent=($("cDest").textContent?$("cDest").textContent+"  ·  ":"")+(lang==="uz"?"«Ha» yoki «yo'q» deng":lang==="ru"?"Скажите «да» или «нет»":"Say “yes” or “no”");$("confirm").style.display="block";fitIsland()}
 function hideConfirm(){confirmId=null;$("confirm").style.display="none";fitIsland()}
 $("okBtn").addEventListener("click",e=>{if(!e.isTrusted||!confirmId)return;const id=confirmId;hideConfirm();send({confirm:id,trusted:true})});
 $("noBtn").addEventListener("click",e=>{if(!e.isTrusted)return;hideConfirm();send({cancel:1});setState("idle")});
@@ -350,6 +351,7 @@ function openSettings(){const s=D.settings||{};lang=s.language||lang;$("sTitle")
    row(t("wakeWords"),t("wakeWordsD"),`<input id="ww" value="${(s.wakeWords||["jiyan"]).join(", ")}" style="width:190px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:7px 10px;font:inherit">`)+
    row(t("clap"),"",sw("clapEnabled",s.clapEnabled))+
    row(t("login"),"",sw("startAtLogin",s.startAtLogin))+
+   row(lang==="uz"?"Ovoz bilan tasdiqlash":lang==="ru"?"Подтверждение голосом":"Approve by voice",lang==="uz"?"«Ha» deb tasdiqlang. Ekran yoki sahifa matnidan kelgan amallar baribir bosish talab qiladi":lang==="ru"?"Скажите «да». Действия из текста экрана или страницы всё равно требуют клика":"Say “yes” to approve. Actions suggested by text on the screen or a web page still need a click",sw("voiceApproval",s.voiceApproval))+
    row(lang==="uz"?"Yangilanishlarni tekshirish":lang==="ru"?"Проверять обновления":"Check for updates",lang==="uz"?"Kuniga bir marta GitHub'dan so'raydi. Siz haqingizda hech narsa yuborilmaydi":lang==="ru"?"Раз в день спрашивает GitHub. О вас ничего не отправляется":"Once a day, asks GitHub for a newer version. Nothing about you is sent",sw("checkUpdates",s.checkUpdates))+
    row(lang==="uz"?"Ertalabki xulosa":lang==="ru"?"Утренняя сводка":"Morning briefing",lang==="uz"?"Kunning birinchi ochilishida kunni aytib beradi":lang==="ru"?"При первом открытии за день рассказывает о дне":"The first time you open Jiyan each day, it reads out your day",sw("morningBriefing",s.morningBriefing))+
    row(t("widgets"),"",sw("widgets",s.widgets))+

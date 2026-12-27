@@ -23,6 +23,7 @@ struct Pending {
     var preview: String?         // text that would be sent
     var continuation: ((@escaping (Reply) -> Void) -> Void)?   // for confirmations that are not plain actions (e.g. sending a screenshot online)
     var isPlan = false
+    var voiceOK = true           // false when the action came from text on the screen or a page: then only a click counts
 }
 
 struct Reply {
@@ -71,6 +72,7 @@ struct SettingsData: Codable {
     var sttModel = "auto"          // auto | small | uz-small | uz-medium
     var localModel = "qwen3-vl:4b-instruct"
     var checkUpdates = true         // once a day, asks GitHub whether a newer version exists
+    var voiceApproval = true        // say "yes" / "send it" to approve; actions suggested by screen or web text still need a click
     var morningBriefing = true      // the first double clap (or open) of the day reads out the day
     var lastBriefing = ""           // yyyy-MM-dd of the last briefing
 }
