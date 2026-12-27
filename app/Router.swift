@@ -262,6 +262,11 @@ final class Router {
             if !q.isEmpty { return r("Playing \(q) on YouTube.", "YouTube'da \(q).", "Включаю \(q) на YouTube.", [Act("youtube_play", ["query": q])]) }
         }
         // media
+        // "pause the video", "resume the video" too (the media key pauses whatever is playing)
+        if has(toks, ["musiqa", "music", "музык", "qo'shiq", "song", "трек", "песн", "spotify", "track", "video", "videoni", "видео"]) && has(toks, ["pause", "resume", "to'xtat", "toxtat", "пауза", "останов"]) && !has(toks, ["play", "find", "open"]) {
+            if has(toks, ["resume"]) { return r("Playing.", "Ijro etilmoqda.", "Играю.", [Act("media", ["mode": "play"])]) }
+            return r("Paused.", "To'xtatildi.", "Пауза.", [Act("media", ["mode": "pause"])])
+        }
         if has(toks, ["musiqa", "music", "музык", "qo'shiq", "song", "трек", "песн", "spotify", "track"]) || (toks.count <= 2 && exact(toks, ["pause", "resume"])) {
             if has(toks, ["to'xtat", "toxtat", "pause", "stop", "останов", "пауза"]) { return r("Paused.", "To'xtatildi.", "Пауза.", [Act("media", ["mode": "pause"])]) }
             if has(toks, ["keyingi", "next", "следующ"]) { return r("Next.", "Keyingisi.", "Дальше.", [Act("media", ["mode": "next"])]) }
