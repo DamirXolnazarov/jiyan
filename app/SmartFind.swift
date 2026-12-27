@@ -38,6 +38,7 @@ enum SmartFind {
             var sc = base
             let matched = nameWords.filter { w in parts.contains { $0 == w || ($0.count >= 4 && w.count >= 4 && editDistance($0, w) <= 1) || $0.hasPrefix(w) } }
             sc += nameWords.isEmpty ? 0 : Double(matched.count) / Double(nameWords.count) * 3
+            if let k = kind, k.words.contains(where: { w in q.contains(w) && parts.contains(w) }) { sc += 1.5 }
             if initials.count >= 2, parts.contains(where: { $0 == initials }) || name.hasPrefix(initials) { sc += 2.5 }
             if let k = kind, k.exts.contains(URL(fileURLWithPath: p).pathExtension.lowercased()) { sc += 0.8; if k.words[0] == "textbook", size(p) > 8_000_000 { sc += 0.7 } }
             if sc > (hits[p]?.score ?? -1) { hits[p] = Hit(path: p, score: sc, size: 0, duration: nil, why: matched.isEmpty ? why : "name matches “\(matched.joined(separator: " "))”") }

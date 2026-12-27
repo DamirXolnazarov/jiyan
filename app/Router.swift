@@ -17,6 +17,12 @@ final class Router {
 
     private static let cyr: [Character: String] = ["а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo", "ж": "j", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "x", "ц": "ts", "ч": "ch", "ш": "sh", "ъ": "'", "ы": "i", "ь": "", "э": "e", "ю": "yu", "я": "ya", "ў": "o'", "қ": "q", "ғ": "g'", "ҳ": "h"]
 
+    static func spokenDate(_ d: Date, _ timed: Bool) -> String {
+        let cal = Calendar.current, f = DateFormatter()
+        f.dateFormat = cal.component(.minute, from: d) == 0 ? "h a" : "h:mm a"
+        let day = cal.isDateInToday(d) ? "today" : cal.isDateInTomorrow(d) ? "tomorrow" : { let g = DateFormatter(); g.dateFormat = "EEEE d MMMM"; return g.string(from: d) }()
+        return timed ? "\(day) at \(f.string(from: d))" : day
+    }
     static func norm(_ s: String) -> String {
         var t = s.lowercased()
         for c in ["ʻ", "ʼ", "‘", "’", "`", "´"] { t = t.replacingOccurrences(of: c, with: "'") }
@@ -298,11 +304,12 @@ final class Router {
         let day: Int? = exact(toks, ["bugun", "today", "сегодня"]) ? 0 : exact(toks, ["ertaga", "tomorrow", "завтра"]) ? 1 : exact(toks, ["indinga", "послезавтра"]) ? 2 : nil
         if has(toks, wAdd), has(toks, ["deadline", "exam", "assignment", "application", "imtihon", "topshiriq", "ariza", "экзамен", "задание"]), let det = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.date.rawValue),
            let m = det.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)), let date = m.date, let dr = Range(m.range, in: raw) {
-            let kind = has(toks, ["exam", "imtihon", "экзамен"]) ? "exam" : has(toks, ["assignment", "topshiriq", "задание"]) ? "assignment" : "application"
+            let kind = has(toks, ["exam", "imtihon", "экзамен"]) ? "exam" : has(toks, ["assignment", "topshiriq", "задание", "essay", "homework", "ia", "ee"]) ? "assignment" : "application"
+            let timed = raw.range(of: #"\b\d{1,2}(:\d{2})?\s?(am|pm|a\.m\.|p\.m\.)|\b\d{1,2}:\d{2}\b"#, options: [.regularExpression, .caseInsensitive]) != nil
             var title = raw.replacingCharacters(in: dr, with: " ")
             title = title.replacingOccurrences(of: "\\b(add|new|a|an|the|deadline|exam|assignment|application|on|by|due|for|qo'sh|добавь)\\b", with: " ", options: [.regularExpression, .caseInsensitive]).split(separator: " ").joined(separator: " ")
-            let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
-            if !title.isEmpty { return r("Added \(title), due \(f.string(from: date)). I'll remind you the day before.", "\(title) qo'shildi, muddati \(f.string(from: date)).", "Добавлено: \(title), срок \(f.string(from: date)).", [Act("add_item", ["kind": kind, "title": title, "due": f.string(from: date)])]) }
+            let f = DateFormatter(); f.dateFormat = timed ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd"
+            if !title.isEmpty { return r("Added \(title), due \(Self.spokenDate(date, timed)). I'll remind you the day before.", "\(title) qo'shildi, muddati \(f.string(from: date)).", "Добавлено: \(title), срок \(f.string(from: date)).", [Act("add_item", ["kind": kind, "title": title, "due": f.string(from: date)])]) }
         }
         if has(toks, wAdd), has(toks, wTask) {
             let drop = Set(["bugun", "today", "сегодня", "ertaga", "tomorrow", "завтра", "indinga", "послезавтра", "for", "uchun", "на", "to", "a", "ni", "ga", "ning"])

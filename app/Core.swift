@@ -128,6 +128,10 @@ func parseJSONObject(_ s: String) -> [String: Any]? {
 }
 
 func parseDay(_ s: String) -> Date? {
+    if s.count >= 16, s.contains("T") {   // "2026-12-28T09:00": a time was given
+        let t = DateFormatter(); t.dateFormat = "yyyy-MM-dd'T'HH:mm"; t.locale = Locale(identifier: "en_US_POSIX")
+        if let d = t.date(from: String(s.prefix(16))) { return d }
+    }
     let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
     guard let d = f.date(from: String(s.prefix(10))) else { return nil }
     return Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: d)

@@ -112,6 +112,7 @@ final class Agent {
     // MARK: entry point
 
     /// "Jiyan, open Telegram" arrives with the wake word still in the audio: drop it before routing.
+    static let precise: Set<String> = ["evening", "wake_at", "like_post", "telegram_message", "read_aloud", "add_item", "smart_find", "open_found", "open_mentioned", "email_summary", "chatgpt_batch"]
     static func stripWake(_ t: String) -> String {
         let drop = Set((WakeListener.currentWords() + ["hey", "ok", "okay", "john", "jean", "gian", "gin", "jin", "jan", "эй", "привет"]).map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
         var parts = t.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
@@ -151,6 +152,10 @@ final class Agent {
         // 2) with a smart brain available, the looser word rules only handle short sentences; longer ones go to the brain
         let smart = Settings.shared.d.brain == "claude" && !Settings.shared.d.localOnly
         if smart && text.split(separator: " ").count > 6 && !lowT.contains("best move") && !lowT.contains("youtube") {
+            // a few commands are recognised exactly even inside a longer sentence ("Okay, I'll finish it in the morning. Wake me at 7:30")
+            if let r = router.route(text), let a = r.acts.first, Self.precise.contains(a.type) {
+                finish(acts: r.acts, say: r.display, voice: r.spoken, quick: true, untrusted: false, userText: text, lang: lang, completion: completion); return
+            }
             routeToBrain(text, lang: lang, completion: completion); return
         }
         // several known commands in one sentence run one after another, instantly (no AI)
@@ -626,7 +631,7 @@ final class Agent {
 
         Output ONLY one JSON object: {"say": string, "voice": string (optional, at most 15 words, the spoken gist when "say" is long), "actions": [...], "plan": [...] (optional)}.
         Allowed action types (anything else is rejected):
-        - {"type":"add_item","kind":"task|exam|assignment|application|project|activity|grade|reflection","title":string,"due":"YYYY-MM-DD" (optional),"note":string (optional)}
+        - {"type":"add_item","kind":"task|exam|assignment|application|project|activity|grade|reflection","title":string,"due":"YYYY-MM-DD", or "YYYY-MM-DDTHH:MM" when a time is said (optional),"note":string (optional)}
         - {"type":"update_item","match":string,"title":string?,"due":"YYYY-MM-DD"?,"note":string?}   (prefer this over adding a duplicate)
         - {"type":"complete","match":string}
         - {"type":"delete_item","match":string}   (asks the user to click to confirm)

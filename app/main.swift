@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         host = UIHost(tracker: tracker)
         Capabilities.tracker = tracker
+        // finding your files needs macOS to let Jiyan see these folders: touching them makes macOS ask once
+        DispatchQueue.global().asyncAfter(deadline: .now() + 3) { for d in ["Documents", "Desktop", "Downloads"] { _ = try? FileManager.default.contentsOfDirectory(atPath: NSHomeDirectory() + "/" + d) } }
         Capabilities.onAlarm = { [weak self] t in DispatchQueue.main.async { self?.host.alarm(t) } }
         buildMenu()
         Update.schedule { [weak self] in
@@ -129,6 +131,8 @@ let args = CommandLine.arguments
 func arg(_ i: Int) -> String? { args.count > i ? args[i] : nil }
 if let mode = arg(1), mode.hasPrefix("--"), let a2 = arg(2) {
     switch mode {
+    case "--evening":   // --evening check: the evening check, then which file "open it" would open
+        let t = Tracker(); print(Evening.check(t, name: "")); print("findDocument:", Capabilities.findDocument(Evening.mentioned?.title ?? a2) ?? "nil"); exit(0)
     case "--outreach":   // --outreach import|sync|next
         if a2 == "import" { print("imported", Outreach.importLog(), "of", Outreach.load().count) }
         if a2 == "sync" { print(Outreach.sync() ?? "Mail not readable") }

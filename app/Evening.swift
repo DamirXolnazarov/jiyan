@@ -12,7 +12,9 @@ enum Evening {
         tracker.load()
         let cal = Calendar.current, now = Date()
         let endTomorrow = cal.date(byAdding: .day, value: 2, to: cal.startOfDay(for: now))!
-        let soon = tracker.items.filter { !$0.done && ($0.due.map { $0 < endTomorrow } ?? false) }.sorted { $0.due! < $1.due! }
+        let open = tracker.items.filter { !$0.done && ($0.due.map { $0 < endTomorrow } ?? false) }
+        // lead with what's coming up next; things already overdue come after
+        let soon = open.filter { $0.due! >= now }.sorted { $0.due! < $1.due! } + open.filter { $0.due! < now }.sorted { $0.due! > $1.due! }
         guard let first = soon.first, let due = first.due else {
             mentioned = nil
             return "Nothing is due tomorrow. Good night" + (name.isEmpty ? "." : ", \(name).")
@@ -24,7 +26,9 @@ enum Evening {
         let tf = DateFormatter(); tf.dateFormat = cal.component(.minute, from: due) == 0 ? "h a" : "h:mm a"
         let when = due < now ? "is overdue" : (cal.isDateInToday(due) ? "is due today" : "is due tomorrow") + (hasTime ? " at \(tf.string(from: due))" : "")
         var s = "Before you go, your \(title) \(when). It's not finished."
-        if soon.count > 1 { s += " And \(soon.count - 1) more thing\(soon.count == 2 ? " is" : "s are") due by tomorrow." }
+        let late = soon.dropFirst().filter { $0.due! < now }.count, more = soon.count - 1 - late
+        if more > 0 { s += " And \(more) more thing\(more == 1 ? " is" : "s are") due by tomorrow." }
+        if late > 0 { s += " \(late) \(late == 1 ? "thing is" : "things are") overdue." }
         return s
     }
 
@@ -36,6 +40,8 @@ enum Evening {
             let p = NSString(string: String(m.0).trimmingCharacters(in: .whitespaces)).expandingTildeInPath
             if FileManager.default.fileExists(atPath: p) { NSWorkspace.shared.open(URL(fileURLWithPath: p)); return "" }
         }
+        let doc = Capabilities.findDocument(it.title); jlog("open it: \(it.title) -> \(doc ?? "no file by name")")
+        if let p = doc { NSWorkspace.shared.open(URL(fileURLWithPath: p)); return "" }   // a file named after it
         let hits = SmartFind.search(it.title).filter { !videoExts.contains(URL(fileURLWithPath: $0.path).pathExtension.lowercased()) }
         guard let h = hits.first else { return "(I couldn't find a file for “\(it.title)”. Say “find my \(it.title)”.)" }
         NSWorkspace.shared.open(URL(fileURLWithPath: h.path)); return ""
