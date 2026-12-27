@@ -657,6 +657,17 @@ extension Capabilities {
         }
         Executor.register("forget_alias", describe: { "Forget the phrase “\($0.s("phrase") ?? "")”" }) { a, _ in Aliases.remove(a.s("phrase") ?? "") ? nil : "(I don't know a phrase called “\(a.s("phrase") ?? "")”)" }
         Executor.register("remember_pref", describe: { "Remember: \($0.s("text") ?? "")" }) { a, _ in if let t = a.s("text"), !t.isEmpty { Preferences.add(t) }; return nil }
+        Executor.register("send_to_phone", describe: { "Send \((($0.s("path") ?? "") as NSString).lastPathComponent) to your Telegram" }) { a, x in
+            guard let p = a.s("path"), !p.isEmpty else { return "(which file?)" }
+            if x.dry { print("DRY send_to_phone \(p)"); return nil }
+            return Cloud.sendFile(p) ?? "Sent \((p as NSString).lastPathComponent) to your Telegram."
+        }
+        Executor.register("send_found", describe: { "Send result \($0.args["n"] ?? "1") of the last search to your Telegram" }) { a, x in
+            let n = (a.args["n"] as? Int) ?? 1
+            guard n >= 1, n <= lastFound.count else { return "(there's no search result \(n))" }
+            if x.dry { print("DRY send_found \(lastFound[n - 1])"); return nil }
+            return Cloud.sendFile(lastFound[n - 1]) ?? "Sent \((lastFound[n - 1] as NSString).lastPathComponent) to your Telegram."
+        }
         // what Jiyan learns about the user in conversation (interviews, people who inspire them): stored in profile.json "facts"
         Executor.register("remember_fact", describe: { "Remember about you: \($0.s("text") ?? "")" }) { a, x in
             guard let t = a.s("text")?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }

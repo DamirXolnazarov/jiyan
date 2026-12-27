@@ -11,6 +11,8 @@ struct Item: Codable, Identifiable {
     var done = false { didSet { if done != oldValue { doneAt = done ? Date() : nil } } }   // when it was ticked, for today's list
     var created = Date()
     var doneAt: Date?
+    var cloudID: Int?          // the same item in the shared brain (Jiyan on Telegram)
+    var cloudStatus: String?
 }
 
 /// Plain-JSON store at ~/jiyan/data/tracker.json so other tools (and Claude) can read and edit it.
@@ -34,6 +36,7 @@ final class Tracker: ObservableObject {
     func save() {
         let enc = JSONEncoder(); enc.dateEncodingStrategy = .iso8601; enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         if let d = try? enc.encode(items) { try? d.write(to: url, options: .atomic) }
+        if Thread.isMainThread { Cloud.soon(self) } else { DispatchQueue.main.async { Cloud.soon(self) } }
     }
 
     func add(_ item: Item) { items.append(item); save() }
@@ -94,6 +97,7 @@ enum ProfileFacts {
         facts.append(["text": text, "topic": topic, "date": f.string(from: Date())])
         p["facts"] = facts
         if let d = try? JSONSerialization.data(withJSONObject: p, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: url, options: .atomic) }
+        Cloud.addFact(text, topic: topic)
     }
 }
 

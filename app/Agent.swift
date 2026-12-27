@@ -98,6 +98,7 @@ final class Agent {
     var onSpecial: ((String) -> Void)?
     private var history: [(String, String)] = []
     private(set) var pending: Pending?
+    var viaTelegram = false      // the request came from his phone (Jiyan on Telegram), not from the Mac
     private var lastActs: [Act] = []
     private var loopApproved = false
     private var cancelled: Bool { exec.cancelled }
@@ -598,6 +599,7 @@ final class Agent {
             return i.kind == .application && !i.note.isEmpty ? line + " | " + String(i.note.prefix(260)) : line
         }.joined(separator: "\n")
         let bank = Opportunities.relevant(user) ? Opportunities.summary() : ""
+        let shared = Cloud.memories()
         let profile = (try? JSONSerialization.data(withJSONObject: loadProfile())).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let hist = recent.joined(separator: "\n")
         let screen = Capabilities.frontContext()
@@ -606,7 +608,8 @@ final class Agent {
         return """
         TODAY: \(f.string(from: now)) (\(DateFormatter().weekdaySymbols[Calendar.current.component(.weekday, from: now) - 1]))
         REPLY LANGUAGE: \(Self.langName(user))   (the language of USER SAYS; never switch to another language)
-        PROFILE: \(profile)
+        \(viaTelegram ? "FROM TELEGRAM: he sent this from his phone and is NOT looking at the Mac screen. Your reply goes to Telegram. To give him a file from the Mac use send_to_phone. Don't ask him to click anything on the Mac.\n" : "")PROFILE: \(profile)
+        \(shared.isEmpty ? "" : "SHARED MEMORY (facts Jiyan on Telegram learned about him):\n\(shared)\n")
         \(prefs.isEmpty ? "" : "USER PREFERENCES (follow them):\n\(prefs)\n")        TRACKER (kind | title | due | status):
         \(items.isEmpty ? "(empty)" : items)
         \(bank.isEmpty ? "" : "OPPORTUNITY BANK (the user's own list of competitions, olympiads and programs: name | priority S>A>B | window | status | link):\n\(bank)\n")\(style.isEmpty ? "" : "WRITING STYLE EXAMPLES (messages the user wrote; imitate their tone when drafting for them):\n\(style)\n")WHAT IS ON SCREEN NOW: \(screen)
@@ -655,6 +658,7 @@ final class Agent {
         - {"type":"ax_list"}  {"type":"ax_click","title":string}  {"type":"click_text","text":string}  {"type":"ax_type","text":string}
         - {"type":"teach","phrase":string,"command":string}   (the user teaches a shortcut: "when I say study mode, open Notes and mute"; it asks them to confirm what will be stored)
         - {"type":"forget_alias","phrase":string}  {"type":"remember_pref","text":string}   (a preference such as "keep answers short")
+        - {"type":"send_to_phone","path":string}   (sends a file from the Mac to his Telegram; use a path from the last search or one you found with smart_find; {"type":"send_found","n":number} sends result n of the last search)
         - {"type":"remember_fact","text":string,"topic":"about|goal|story|value|inspiration|application"}   (something you learned about the user in conversation, one sentence in their words; it joins PROFILE.facts)
         - {"type":"do","goal":string}   (a job that takes several steps inside apps, e.g. "open Notes and write a shopping list"; Jiyan then looks at the screen, acts, and looks again. Emit only this)
         - {"type":"chess_best","play":bool?}  {"type":"chess_move","move":string}  {"type":"chess_calibrate"}   (chess on the screen: best move, play a spoken move, learn a board)

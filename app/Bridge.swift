@@ -90,6 +90,15 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         cfg.userContentController.add(self, name: "jiyan")
         agent.onUI = { [weak self] m in DispatchQueue.main.async { self?.uiRequest(m) } }
         agent.onProgress = { [weak self] p in self?.json("jiyan.progress", p) }
+        // Jiyan on Telegram: shared tracker + commands from the phone
+        Cloud.start(tracker: tracker, run: { [weak self] text, done in
+            guard let a = self?.agent else { return }
+            a.viaTelegram = true
+            a.handle(text) { r in a.viaTelegram = false; done(r) }
+        }, confirm: { [weak self] pid, yes, done in
+            guard let a = self?.agent else { return }
+            if yes { a.confirm(pid, completion: done) } else { a.cancelPending(); done(Reply("Cancelled.")) }
+        })
         agent.onSpecial = { [weak self] s in DispatchQueue.main.async { if s == "stop" { self?.stopAll() } else if s == "mute" { self?.setMuted(true) } else if s == "standby" { self?.hide(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { Standby.shared.on() } } else if s == "briefing" { if self?.window.isVisible == false { self?.showIsland() }; self?.briefing() } } }
         web.setValue(false, forKey: "drawsBackground")
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]   // stay visible over full-screen apps and other desktops
