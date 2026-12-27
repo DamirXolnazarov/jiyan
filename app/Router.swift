@@ -297,7 +297,7 @@ final class Router {
             let skip = Set(["eslat", "eslatib", "remind", "me", "in", "to", "minutes", "minute", "min", "daqiqadan", "daqiqa", "keyin", "через", "минут", "минуты", "напомни", "мне", "timer", "taymer", "таймер", "on", "for", String(n)])
             let what = toks.filter { !skip.contains($0) && !$0.hasPrefix("minut") && !$0.hasPrefix("daqiqa") }.joined(separator: " ")
             let label = what.isEmpty ? L("Timer", "Taymer", "Таймер", lang) : what
-            return r("OK, in \(mins) min: \(label).", "Xo'p, \(mins) daqiqadan keyin: \(label).", "Хорошо, через \(mins) мин: \(label).", [Act("remind", ["minutes": mins, "text": label])], speak: false)
+            return r("OK, in \(mins) minutes: \(label).", "Xo'p, \(mins) daqiqadan keyin: \(label).", "Хорошо, через \(mins) мин: \(label).", [Act("remind", ["minutes": mins, "text": label])], speak: false)
         }
 
         // tasks

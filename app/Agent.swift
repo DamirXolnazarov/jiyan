@@ -112,7 +112,7 @@ final class Agent {
     // MARK: entry point
 
     /// "Jiyan, open Telegram" arrives with the wake word still in the audio: drop it before routing.
-    static let precise: Set<String> = ["evening", "wake_at", "like_post", "telegram_message", "read_aloud", "add_item", "smart_find", "open_found", "open_mentioned", "email_summary", "chatgpt_batch"]
+    static let precise: Set<String> = ["remind", "evening", "wake_at", "like_post", "telegram_message", "read_aloud", "add_item", "smart_find", "open_found", "open_mentioned", "email_summary", "chatgpt_batch"]
     static func stripWake(_ t: String) -> String {
         let drop = Set((WakeListener.currentWords() + ["hey", "ok", "okay", "john", "jean", "gian", "gin", "jin", "jan", "эй", "привет"]).map { $0.trimmingCharacters(in: .whitespaces).lowercased() })
         var parts = t.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
