@@ -149,14 +149,17 @@ enum Evening {
           return Math.round(window.screenX+(outerWidth-innerWidth)/2+r.left+r.width/2)+','+Math.round(window.screenY+(outerHeight-innerHeight)+r.top+r.height/2);
         })()
         """
-        guard let res = Capabilities.runJS(find) else { return "(I can't reach the browser page. Check “Allow JavaScript from Apple Events” in the browser's Developer menu.)" }
-        if res == "LIKED" { return "Already liked." }
-        let xy = res.split(separator: ",").compactMap { Double($0) }
-        guard xy.count == 2 else { return "(I can't see a like button on this page.)" }
-        glide(to: CGPoint(x: xy[0], y: xy[1]))
-        Thread.sleep(forTimeInterval: 0.9)
         let check = "(function(){var t=window.__jiyanLike;if(!t)return '?';var s=t.querySelector&&t.querySelector('svg[aria-label]');return (s&&s.getAttribute('aria-label')==='Unlike')||t.getAttribute('aria-pressed')==='true'?'Y':'N'})()"
-        return Capabilities.runJS(check) == "N" ? "(I clicked the like button, but it doesn't look liked. Check the page.)" : "Liked."
+        for attempt in 0..<2 {   // the first click can just bring the window forward: look again and click once more
+            guard let res = Capabilities.runJS(find) else { return "(I can't reach the browser page. Check “Allow JavaScript from Apple Events” in the browser's Developer menu.)" }
+            if res == "LIKED" { return attempt == 0 ? "Already liked." : "Liked." }
+            let xy = res.split(separator: ",").compactMap { Double($0) }
+            guard xy.count == 2 else { return "(I can't see a like button on this page.)" }
+            glide(to: CGPoint(x: xy[0], y: xy[1]))
+            Thread.sleep(forTimeInterval: 0.9)
+            if Capabilities.runJS(check) != "N" { return "Liked." }
+        }
+        return "(I clicked the like button, but it doesn't look liked. Check the page.)"
     }
 
     /// Moves the real cursor smoothly (so you can see it travel), then clicks.
