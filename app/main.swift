@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var activity: NSObjectProtocol?
     private var muteItem: NSMenuItem!
 
+    @objc func goDark() { host.hide(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { Standby.shared.on() } }
     @objc func openUpdate() { if let u = Update.available { NSWorkspace.shared.open(u.url) } }
     func applicationWillTerminate(_ n: Notification) { LocalSTT.shared.shutdown(); jlog("terminating (applicationWillTerminate)") }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
@@ -55,12 +56,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         clap.onDoubleClap = { [weak self] in DispatchQueue.main.async {
             guard Settings.shared.d.clapEnabled, self?.host.isMuted == false else { return }
             jlog("double clap, visible=\(self?.host.window.isVisible ?? false)")
+            if Standby.shared.isOn { self?.host.openFull(); return }
             if self?.host.isTalking == true { self?.host.interrupt(); return }
             if self?.host.window.isVisible == false || self?.host.isMini == true || self?.host.mode == .island { self?.host.openFull() } } }
         clap.onBuffer = { [weak self] b in self?.host.recorder.feed(b); self?.host.wake.feed(b); self?.host.wwake.feed(b); self?.host.barge.feed(b) }
         host.wwake.onWake = { [weak self] rest in self?.host.woke(rest) }
         host.wake.onWake = { [weak self] in jlog("wake word"); self?.host.show(fromWake: true) }
         DistributedNotificationCenter.default().addObserver(forName: .init("uz.jiyan.show"), object: nil, queue: .main) { [weak self] _ in jlog("show via notification"); self?.host.show() }
+        DistributedNotificationCenter.default().addObserver(forName: .init("uz.jiyan.clap"), object: nil, queue: .main) { [weak self] _ in jlog("clap via notification"); self?.clap.onDoubleClap?() }   // self-test hook
         DistributedNotificationCenter.default().addObserver(forName: .init("uz.jiyan.ask"), object: nil, queue: .main) { [weak self] n in
             if let t = n.userInfo?["text"] as? String { jlog("ask: \(t)"); self?.host.ask(t) } }   // self-test hook
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] e in
@@ -99,6 +102,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         func add(_ t: String, _ sel: Selector, _ key: String = "") -> NSMenuItem { let i = m.addItem(withTitle: t, action: sel, keyEquivalent: key); i.target = self; return i }
         _ = add("Open Jiyan", #selector(open))
         _ = add("Stop everything", #selector(stop))
+        _ = add("Go dark (for filming)", #selector(goDark))
         muteItem = add("Mute microphone", #selector(toggleMute))
         m.addItem(.separator())
         m.addItem(withTitle: "Quit Jiyan", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")

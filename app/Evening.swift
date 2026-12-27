@@ -182,3 +182,33 @@ enum Evening {
         for t in [CGEventType.leftMouseDown, .leftMouseUp] { CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap); usleep(60_000) }
     }
 }
+
+/// "Go dark": a black screen over everything (cursor hidden) so the laptop looks off; a double clap fades it into Jiyan.
+/// Made for filming. Press Esc, click, or clap twice to leave.
+final class Standby {
+    static let shared = Standby()
+    private var win: NSWindow?
+    private var monitor: Any?
+    var isOn: Bool { win != nil }
+    var onWake: (() -> Void)?
+
+    func on() {
+        guard win == nil, let screen = NSScreen.main else { return }
+        let w = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        w.level = .screenSaver; w.backgroundColor = .black; w.isOpaque = true; w.ignoresMouseEvents = false
+        w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]
+        w.alphaValue = 0; w.orderFrontRegardless(); win = w
+        NSAnimationContext.runAnimationGroup { $0.duration = 0.8; w.animator().alphaValue = 1 }
+        NSCursor.hide()
+        monitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown]) { [weak self] e in
+            if e.type == .leftMouseDown || e.keyCode == 53 { self?.off(fade: 0.3) }; return e }
+        w.makeKey()
+    }
+    /// fade: how long the black takes to melt away (the orb is already behind it).
+    func off(fade: Double = 1.6) {
+        guard let w = win else { return }
+        win = nil; NSCursor.unhide()
+        if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
+        NSAnimationContext.runAnimationGroup({ $0.duration = fade; w.animator().alphaValue = 0 }, completionHandler: { w.orderOut(nil) })
+    }
+}

@@ -70,6 +70,7 @@ enum ExactCommands {
             default: return Route(display: "", special: "stop")
             }
         }
+        if ["go dark", "standby", "stand by", "lights out", "go to standby", "black screen"].contains(t) { return Route(display: "", special: "standby") }
         if ["good morning", "brief me", "morning briefing", "what's my day", "what is my day", "plan my day", "xayrli tong", "доброе утро"].contains(t) { return Route(display: "", special: "briefing") }
         if let combo = keys[t] { return done("Done.", [Act("keys", ["combo": combo])]) }
         if let m = t.firstMatch(of: /^(?:go|switch) to (?:the )?((?:next|previous|last) tab)$/), let combo = keys[String(m.1)] { return done("Done.", [Act("keys", ["combo": combo])]) }

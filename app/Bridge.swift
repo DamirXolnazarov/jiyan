@@ -1,4 +1,5 @@
 import AppKit
+import IOKit.pwr_mgt
 import WebKit
 import Carbon.HIToolbox
 
@@ -89,7 +90,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         cfg.userContentController.add(self, name: "jiyan")
         agent.onUI = { [weak self] m in DispatchQueue.main.async { self?.uiRequest(m) } }
         agent.onProgress = { [weak self] p in self?.json("jiyan.progress", p) }
-        agent.onSpecial = { [weak self] s in DispatchQueue.main.async { if s == "stop" { self?.stopAll() } else if s == "mute" { self?.setMuted(true) } else if s == "briefing" { if self?.window.isVisible == false { self?.showIsland() }; self?.briefing() } } }
+        agent.onSpecial = { [weak self] s in DispatchQueue.main.async { if s == "stop" { self?.stopAll() } else if s == "mute" { self?.setMuted(true) } else if s == "standby" { self?.hide(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { Standby.shared.on() } } else if s == "briefing" { if self?.window.isVisible == false { self?.showIsland() }; self?.briefing() } } }
         web.setValue(false, forKey: "drawsBackground")
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]   // stay visible over full-screen apps and other desktops
         window.contentView = web; window.level = .floating; window.backgroundColor = .black; window.isReleasedWhenClosed = false
@@ -152,7 +153,11 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         else { DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in if self?.window.isVisible == true { self?.listen() } } }
     }
     func openFull() {
+        var a: IOPMAssertionID = 0; IOPMAssertionDeclareUserActivity("Jiyan opened" as CFString, kIOPMUserActiveLocal, &a)   // wake the display if it slept
+        let fromDark = Standby.shared.isOn
         wake.stop(); wwake.stop(); pushData(); setMode(.full); conversation = true
+        if fromDark { DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { Standby.shared.off() } }
+        if fromDark { DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { [weak self] in if self?.window.isVisible == true, self?.busy == false { self?.listen() } }; return }
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; let today = f.string(from: Date())
         if Settings.shared.d.morningBriefing && Settings.shared.d.lastBriefing != today {   // first open of the day: tell me what I need to hear
             Settings.shared.d.lastBriefing = today; Settings.shared.save()
