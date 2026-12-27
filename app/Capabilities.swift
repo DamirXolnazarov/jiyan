@@ -364,11 +364,13 @@ enum Capabilities {
             let seen = telegramTexts().map { $0.lowercased() }
             if seen.contains(where: { $0.contains("not found") || $0.contains("doesn't exist") || $0.contains("не найден") }) { return "(Telegram can't find them, so I didn't send anything.)" }
             let tokens = expected.lowercased().split(separator: " ").map(String.init)
-            guard seen.contains(where: { line in tokens.allSatisfy { line.contains($0) } }) else { return "(The chat that opened doesn't show “\(expected)”, so I didn't send anything. You can open the chat yourself and say it again.)" }
+            // a saved @username opens exactly that person, so the chat name only has to match when we searched by name
+            let byUsername = !(c?.user.isEmpty ?? true) && c?.name == nil
+            guard byUsername || seen.contains(where: { line in tokens.allSatisfy { line.contains($0) } }) else { return "(The chat that opened doesn't show “\(expected)”, so I didn't send anything. You can open the chat yourself and say it again.)" }
             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
             press(9, .maskCommand); Thread.sleep(forTimeInterval: 0.5)
             press(36); Thread.sleep(forTimeInterval: 1.0)
-            return telegramTexts().contains(where: { $0.contains(text.prefix(30)) }) ? "Sent to \(expected)." : "(I pressed send, but I can't see the message in the chat: please check Telegram.)"
+            return telegramTexts().contains(where: { $0.contains(text.prefix(30)) }) ? "Sent." : "(I pressed send, but I can't see the message in the chat: please check Telegram.)"
         }
     }
 
