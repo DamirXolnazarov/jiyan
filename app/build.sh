@@ -18,8 +18,8 @@ cat > $APP/Contents/Info.plist <<P
 <key>CFBundleExecutable</key><string>Jiyan</string>
 <key>CFBundleIconFile</key><string>Jiyan</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>0.2.0</string>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>0.2.1</string>
+<key>CFBundleShortVersionString</key><string>0.2.1</string>
 <key>LSUIElement</key><true/>
 <key>NSSupportsAutomaticTermination</key><false/>
 <key>NSSupportsSuddenTermination</key><false/>
