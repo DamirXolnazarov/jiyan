@@ -135,6 +135,8 @@ let args = CommandLine.arguments
 func arg(_ i: Int) -> String? { args.count > i ? args[i] : nil }
 if let mode = arg(1), mode.hasPrefix("--"), let a2 = arg(2) {
     switch mode {
+    case "--brief":   // --brief now: the morning briefing (display, then spoken)
+        let b = Briefing.text(tracker: Tracker(), name: a2 == "now" ? "" : a2); print(b.display); print("SPOKEN:", b.spoken); exit(0)
     case "--evening":   // --evening check: the evening check, then which file "open it" would open
         let t = Tracker(); print(Evening.check(t, name: "")); print("findDocument:", Capabilities.findDocument(Evening.mentioned?.title ?? a2) ?? "nil"); exit(0)
     case "--outreach":   // --outreach import|sync|next

@@ -748,15 +748,22 @@ enum Briefing {
         let overdue = open.filter { ($0.due ?? .distantFuture) < cal.startOfDay(for: now) }
         let week = open.filter { if let d = $0.due { return d >= cal.startOfDay(for: now) && d < now.addingTimeInterval(7 * 86400) }; return false }.sorted { $0.due! < $1.due! }
         let tasks = open.filter { $0.kind == .task && $0.due == nil }.prefix(3)
-        let df = DateFormatter(); df.dateFormat = "EEE d MMM"
+        // "today at 9 AM", "tomorrow", "Wednesday", "Sat 3 Jan" — how a person would say it (noon means no time was given)
+        func when(_ d: Date) -> String {
+            let tf = DateFormatter(); tf.dateFormat = cal.component(.minute, from: d) == 0 ? "h a" : "h:mm a"
+            let timed = !(cal.component(.hour, from: d) == 12 && cal.component(.minute, from: d) == 0) && !(cal.component(.hour, from: d) == 0 && cal.component(.minute, from: d) == 0)
+            let wf = DateFormatter(); wf.dateFormat = "EEEE"; let sf = DateFormatter(); sf.dateFormat = "EEE d MMM"
+            let day = cal.isDateInToday(d) ? "today" : cal.isDateInTomorrow(d) ? "tomorrow" : d.timeIntervalSince(now) < 6 * 86400 ? wf.string(from: d) : sf.string(from: d)
+            return timed ? "\(day) at \(tf.string(from: d))" : day
+        }
         let who = name.isEmpty ? "" : ", " + name
         var lines = ["\(hello)\(who). It's \(f.string(from: now))."]
         if !overdue.isEmpty { lines.append("Overdue: " + overdue.prefix(3).map { $0.title }.joined(separator: "; ") + ".") }
         if week.isEmpty { lines.append("Nothing is due in the next 7 days.") }
-        else { lines.append("Due this week: " + week.prefix(4).map { "\($0.title) (\(df.string(from: $0.due!)))" }.joined(separator: "; ") + ".") }
+        else { lines.append("Due this week: " + week.prefix(4).map { "\($0.title) (\(when($0.due!)))" }.joined(separator: "; ") + ".") }
         if !tasks.isEmpty { lines.append("On your list: " + tasks.map { $0.title }.joined(separator: "; ") + ".") }
         if cal.component(.weekday, from: now) == 1 { lines.append("It's Sunday: time for your weekly reflection.") }
-        let next = week.first.map { " Next up: \($0.title), \(df.string(from: $0.due!))." } ?? ""
+        let next = week.first.map { " Next up: \($0.title), \(when($0.due!))." } ?? ""
         let od = overdue.isEmpty ? "" : "\(overdue.count) overdue. "
         let wk = week.isEmpty ? "Nothing is due this week." : "\(week.count) deadline\(week.count == 1 ? "" : "s") this week."
         return (lines.joined(separator: "\n"), "\(hello)\(who). " + od + wk + next)

@@ -170,7 +170,7 @@ final class Router {
         if has(toks, ["read"]) && has(toks, ["this", "it", "page", "document", "aloud", "me", "article", "pdf"]) && toks.count <= 6 && !has(toks, ["screen", "chat", "message"]) { return r("Reading.", "O'qiyapman.", "Читаю.", [Act("read_aloud")]) }
         if has(toks, ["summar", "summaris", "summariz", "xulosa", "кратко", "резюм"]) && toks.count <= 8 { return r("Let me look.", "Qarab ko'raman.", "Сейчас посмотрю.", [Act("look_screen")]) }
         if has(toks, wOpen), has(toks, ["document", "file", "doc", "pdf", "essay", "fayl", "hujjat", "документ", "файл", "presentation", "spreadsheet"]) {
-            let q = raw.split(separator: " ").map(String.init).filter { w in let n = Self.norm(w); return !wOpen.contains(where: { n.hasPrefix($0) }) && !["my", "the", "a", "document", "file", "doc", "pdf", "fayl", "hujjat", "документ", "файл", "please", "called", "named", "mening", "ni"].contains(n) && !n.isEmpty }.joined(separator: " ")
+            let q = raw.trimmingCharacters(in: .whitespaces.union(.punctuationCharacters)).split(separator: " ").map(String.init).filter { w in let n = Self.norm(w); return !wOpen.contains(where: { n.hasPrefix($0) }) && !["my", "the", "a", "document", "file", "doc", "pdf", "fayl", "hujjat", "документ", "файл", "please", "called", "named", "mening", "ni"].contains(n) && !n.isEmpty }.joined(separator: " ")
             if !q.isEmpty { return r("Opening \(q).", "\(q) ochilmoqda.", "Открываю \(q).", [Act("open_file", ["query": q])]) }
         }
 
