@@ -413,7 +413,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
     func pushData() {
         tracker.load()
         var d = loadProfile()
-        d["today"] = tracker.items.filter { $0.kind == .task && !$0.done }.suffix(8).map { ["id": $0.id.uuidString, "title": $0.title, "done": $0.done] as [String: Any] }
+        d["today"] = tracker.today.prefix(12).map { ["id": $0.id.uuidString, "title": $0.title, "done": $0.done] as [String: Any] }
         let f = DateFormatter(); f.dateFormat = "MMM dd"
         d["deadlines"] = tracker.upcoming.prefix(5).map { [f.string(from: $0.due!).uppercased(), $0.title] }
         d["settings"] = (try? JSONSerialization.jsonObject(with: Data(Settings.shared.asJSON().utf8))) ?? [:]

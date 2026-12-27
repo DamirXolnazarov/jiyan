@@ -65,10 +65,10 @@ final class Executor {
         }
         register("complete", describe: { "Mark done: \($0.s("match") ?? "")" }) { a, x in
             let q = (a.s("match") ?? "").lowercased()
-            guard let i = x.tracker.items.firstIndex(where: { !$0.done && $0.title.lowercased().contains(q) }) else { return "(nothing open matches “\(q)”)" }
+            guard let i = x.tracker.bestOpenMatch(q) else { return "I couldn't find an open item matching “\(q)”." }
             x.tracker.items[i].done = true; x.tracker.save()
             let id = x.tracker.items[i].id; x.pushUndo { if let j = x.tracker.items.firstIndex(where: { $0.id == id }) { x.tracker.items[j].done = false; x.tracker.save() } }
-            return nil
+            return "Done: \(x.tracker.items[i].title)."
         }
         register("delete_item", confirm: true, describe: { "Delete “\($0.s("match") ?? "")” from your tracker" }) { a, x in
             let q = (a.s("match") ?? "").lowercased()

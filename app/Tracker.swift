@@ -8,8 +8,9 @@ struct Item: Codable, Identifiable {
     var title: String
     var due: Date?
     var note: String = ""
-    var done = false
+    var done = false { didSet { if done != oldValue { doneAt = done ? Date() : nil } } }   // when it was ticked, for today's list
     var created = Date()
+    var doneAt: Date?
 }
 
 /// Plain-JSON store at ~/jiyan/data/tracker.json so other tools (and Claude) can read and edit it.
@@ -36,6 +37,39 @@ final class Tracker: ObservableObject {
     }
 
     func add(_ item: Item) { items.append(item); save() }
+
+    /// The open item the user means by `q`: an exact substring first, otherwise the most shared words ("the SAT questions" -> "SAT practice questions"),
+    /// preferring today's tasks on a tie.
+    func bestOpenMatch(_ q: String) -> Int? {
+        let q = Router.norm(q)
+        let todayIDs = Set(today.map { $0.id })
+        // exact words first, preferring today's tasks, then other tasks, then the nearest deadline
+        let direct = items.indices.filter { !items[$0].done && Router.norm(items[$0].title).contains(q) }
+        if let i = direct.min(by: { a, b in
+            let ka = (todayIDs.contains(items[a].id) ? 0 : 1, items[a].kind == .task ? 0 : 1, items[a].due ?? .distantFuture)
+            let kb = (todayIDs.contains(items[b].id) ? 0 : 1, items[b].kind == .task ? 0 : 1, items[b].due ?? .distantFuture)
+            return ka < kb }) { return i }
+        let stop: Set<String> = ["the", "my", "a", "an", "i", "to", "of", "and", "with", "for", "on", "just", "all", "ni", "va"]
+        let want = Set(q.split(separator: " ").map(String.init).filter { $0.count >= 3 && !stop.contains($0) })
+        guard !want.isEmpty else { return nil }
+        let scored = items.indices.filter { !items[$0].done }.map { i -> (Int, Int) in
+            let words = Set(Router.norm(items[i].title).split(separator: " ").map(String.init))
+            let hits = want.filter { w in words.contains { $0.hasPrefix(w) || w.hasPrefix($0) && $0.count >= 3 } }.count
+            return (i, hits * 2 + (todayIDs.contains(items[i].id) ? 1 : 0))
+        }.filter { $0.1 >= 2 }
+        guard let best = scored.max(by: { $0.1 < $1.1 }) else { return nil }
+        // need most of the words the user said, so "finished math" doesn't tick a random item
+        return Double(best.1 / 2) >= Double(want.count) * 0.5 ? best.0 : nil
+    }
+
+    /// Today's to-do list: open tasks due today or earlier (or with no date), then the ones ticked off today.
+    var today: [Item] {
+        let cal = Calendar.current, end = cal.date(bySettingHour: 23, minute: 59, second: 59, of: Date())!
+        let open = items.filter { $0.kind == .task && !$0.done && ($0.due.map { $0 <= end } ?? true) }
+            .sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
+        let finished = items.filter { $0.kind == .task && $0.done && ($0.doneAt.map { cal.isDateInToday($0) } ?? false) }
+        return open + finished
+    }
 
     var upcoming: [Item] {
         items.filter { !$0.done && $0.due != nil && [.exam, .assignment, .application, .project, .task].contains($0.kind) }

@@ -340,10 +340,10 @@ final class Router {
         }
         if has(toks, wDone), toks.count >= 2 {
             let q = toks.filter { t in !wDone.contains { t.hasPrefix($0) } && !["task", "vazifa", "ni", "the"].contains(t) }.joined(separator: " ")
-            if !q.isEmpty, !has(toks, ["today", "tonight", "bugun"]) { return r("Marked done.", "Bajarildi deb belgilandi.", "Отмечено как выполненное.", [Act("complete", ["match": q])]) }
+            if !q.isEmpty, !has(toks, ["today", "tonight", "bugun"]) { return r("", "", "", [Act("complete", ["match": q])]) }   // the action says what it ticked off
         }
         let asksList = (has(toks, ["что"]) && has(toks, ["сегодня", "дел", "задач", "нужно", "делать"]) && has(toks, ["меня", "мне", "у"])) || (has(toks, ["qilishim", "kerak", "due", "deadline", "muddat", "срок", "дела", "задачи", "vazifalarim", "vazifalar"]) || (has(toks, ["what's", "whats", "what"]) && has(toks, ["todo", "do", "due", "tasks", "list"]))) && !has(toks, wAdd) && !has(toks, ["qo'sh", "add"])
-        if asksList && toks.count <= 8 { return listTasks(lang) }
+        if asksList && toks.count <= 8 { return listTasks(lang, today: has(toks, ["today", "list", "todo", "bugun", "сегодня", "ro'yxat", "список"]) && !has(toks, ["due", "deadline", "muddat", "срок"])) }
 
         // several steps in one sentence: "open Notes and write a shopping list" goes to the step-by-step loop
         if has(toks, wOpen), toks.count >= 4, toks.contains(where: { ["and", "then", "va", "keyin", "и", "потом"].contains($0) }) {
@@ -384,8 +384,17 @@ final class Router {
     }
     static let splitter = try! NSRegularExpression(pattern: "\\s*(?:,|;|\\band then\\b|\\bthen\\b|\\band\\b|\\bva\\b|\\bkeyin\\b|\\bи\\b|\\bпотом\\b|\\bзатем\\b)\\s*", options: .caseInsensitive)
 
-    private func listTasks(_ lang: Lang) -> Route {
+    private func listTasks(_ lang: Lang, today: Bool = false) -> Route {
+        if today {   // today's to-do list: what's left, then what's already ticked off
+            let list = tracker.today, left = list.filter { !$0.done }, done = list.filter { $0.done }
+            if list.isEmpty { let m = L("Nothing on today's list. Say \"plan my day\" and I'll suggest some.", "Bugungi ro'yxat bo'sh.", "На сегодня ничего нет.", lang); return Route(display: m, spoken: m) }
+            let lines = (left.map { "○ \($0.title)" } + done.map { "✓ \($0.title)" }).joined(separator: "\n")
+            let head = L("Today: \(left.count) left, \(done.count) done.", "Bugun: \(left.count) ta qoldi, \(done.count) ta bajarildi.", "Сегодня: осталось \(left.count), сделано \(done.count).", lang)
+            let first = left.prefix(2).map { $0.title }.joined(separator: ", ")
+            return Route(display: head + "\n" + lines, spoken: head + (first.isEmpty ? "" : " Next: " + first))
+        }
         let open = tracker.items.filter { !$0.done && [.task, .exam, .assignment, .application, .project].contains($0.kind) }
+            .sorted { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
         if open.isEmpty { let m = L("Nothing on your list.", "Ro'yxatingiz bo'sh.", "Список пуст.", lang); return Route(display: m, spoken: m) }
         let f = DateFormatter(); f.dateFormat = "MMM d"
         let lines = open.prefix(8).map { "• \($0.title)\($0.due.map { " — " + f.string(from: $0) } ?? "")" }.joined(separator: "\n")
