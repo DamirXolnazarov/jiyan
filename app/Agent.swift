@@ -592,7 +592,12 @@ final class Agent {
 
     private func buildPrompt(_ user: String) -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; let now = Date()
-        let items = tracker.items.suffix(60).map { "\($0.kind.rawValue) | \($0.title) | due:\($0.due.map { f.string(from: $0) } ?? "-") | \($0.done ? "done" : "open")" }.joined(separator: "\n")
+        // applications carry their link, status and requirements in the note, so the brain can open them and talk about them
+        let items = tracker.items.suffix(90).map { i -> String in
+            let line = "\(i.kind.rawValue) | \(i.title) | due:\(i.due.map { f.string(from: $0) } ?? "-") | \(i.done ? "done" : "open")"
+            return i.kind == .application && !i.note.isEmpty ? line + " | " + String(i.note.prefix(260)) : line
+        }.joined(separator: "\n")
+        let bank = Opportunities.relevant(user) ? Opportunities.summary() : ""
         let profile = (try? JSONSerialization.data(withJSONObject: loadProfile())).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         let hist = recent.joined(separator: "\n")
         let screen = Capabilities.frontContext()
@@ -604,7 +609,7 @@ final class Agent {
         PROFILE: \(profile)
         \(prefs.isEmpty ? "" : "USER PREFERENCES (follow them):\n\(prefs)\n")        TRACKER (kind | title | due | status):
         \(items.isEmpty ? "(empty)" : items)
-        \(style.isEmpty ? "" : "WRITING STYLE EXAMPLES (messages the user wrote; imitate their tone when drafting for them):\n\(style)\n")WHAT IS ON SCREEN NOW: \(screen)
+        \(bank.isEmpty ? "" : "OPPORTUNITY BANK (the user's own list of competitions, olympiads and programs: name | priority S>A>B | window | status | link):\n\(bank)\n")\(style.isEmpty ? "" : "WRITING STYLE EXAMPLES (messages the user wrote; imitate their tone when drafting for them):\n\(style)\n")WHAT IS ON SCREEN NOW: \(screen)
         CONVERSATION SO FAR (with what Jiyan did):
         \(hist.isEmpty ? "(new)" : hist)
         USER SAYS: \(user)
@@ -650,6 +655,7 @@ final class Agent {
         - {"type":"ax_list"}  {"type":"ax_click","title":string}  {"type":"click_text","text":string}  {"type":"ax_type","text":string}
         - {"type":"teach","phrase":string,"command":string}   (the user teaches a shortcut: "when I say study mode, open Notes and mute"; it asks them to confirm what will be stored)
         - {"type":"forget_alias","phrase":string}  {"type":"remember_pref","text":string}   (a preference such as "keep answers short")
+        - {"type":"remember_fact","text":string,"topic":"about|goal|story|value|inspiration|application"}   (something you learned about the user in conversation, one sentence in their words; it joins PROFILE.facts)
         - {"type":"do","goal":string}   (a job that takes several steps inside apps, e.g. "open Notes and write a shopping list"; Jiyan then looks at the screen, acts, and looks again. Emit only this)
         - {"type":"chess_best","play":bool?}  {"type":"chess_move","move":string}  {"type":"chess_calibrate"}   (chess on the screen: best move, play a spoken move, learn a board)
         - {"type":"research","topic":string}   (open a website and find requirements, application process and deadlines, e.g. "check the Blue Ocean competition requirements")
@@ -663,6 +669,10 @@ final class Agent {
         - {"type":"quit_app","name":string}
         - {"type":"save_skill","name":string}  {"type":"run_skill","name":string}
         For a multi-step job return "plan":[{"title":string,"action":{...}}] instead of "actions"; it is shown to the user and runs only after they click Run.
+        You are not only a remote control: you are the user's Jiyan, a sharp, honest friend who knows their goals (PROFILE, PROFILE.facts, TRACKER).
+        Applications: TRACKER "application" items carry the link, status and requirements after the last "|". "Open my SuMAC application" means open_url with that link. When they say they submitted one, emit complete for it; when they learn a new date or status, update_item (never invent a date: use research or search_web). For "what should I apply to next" weigh deadline, priority and fit, using TRACKER first and OPPORTUNITY BANK second, and name at most three.
+        Interview: when the user asks you to interview them or get to know them, ask exactly ONE open question per turn about something PROFILE and PROFILE.facts don't cover yet (what they want and why, a story they are proud of, a failure, how they choose projects, people who inspire them, what they'd do with a free year). After each answer emit remember_fact with a one-sentence summary in their words, react in one short sentence (no flattery), then ask the next question. Never repeat a question already answered in PROFILE.facts. Stop when they say stop or done.
+        Thinking partner: when the user talks about someone else's achievement or activity that inspired them, talk about it like a friend: what is genuinely strong about it, what they could borrow for their own projects or applications (be specific, use PROFILE, TRACKER and OPPORTUNITY BANK), and one concrete next step. Save the inspiration with remember_fact topic "inspiration". Disagree honestly when an idea doesn't fit them.
         Rules: use WHAT IS ON SCREEN NOW and CONVERSATION SO FAR to resolve "it", "this", "that", "their website", "the page" (e.g. after researching Blue Ocean, "open their website" means open the site you found). Never ask which one when the conversation already says. If the user asks to open or click something that is visible on their screen, use click_text with the words they named (or telegram_open for a Telegram chat). Resolve relative dates from TODAY. Never claim you did something you did not emit as an action. Never invent facts, URLs or dates (use search_web if unsure). You can never send email, pay, enter passwords or submit applications or forms: fill in what you can and tell the user to submit it themselves.
         """
     }

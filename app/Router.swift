@@ -124,8 +124,20 @@ final class Router {
             return r("Reading the chat…", "Chatni o'qiyapman…", "Читаю чат…", [Act("read_app")])
         }
 
+        // "open my SuMAC application": an application in the tracker whose note starts with its link opens that link directly
+        if has(toks, ["open", "och", "открой"]) && !has(toks, ["check", "requirement", "deadline", "research"]) {
+            let skip: Set<String> = ["open", "och", "открой", "my", "the", "application", "applications", "apply", "page", "portal", "form", "link", "please", "jiyan", "ariza", "mening", "заявку", "мою"]
+            let words = toks.filter { !skip.contains($0) && $0.count >= 3 }
+            let apps = tracker.items.filter { $0.kind == .application && !$0.done && $0.note.hasPrefix("http") }
+            if !words.isEmpty, let hit = apps.first(where: { a in let t = Router.norm(a.title); return words.allSatisfy { t.contains($0) } }),
+               let link = hit.note.split(separator: " ").first.map(String.init) {
+                return r("Opening \(hit.title).", "\(hit.title) ochilmoqda.", "Открываю \(hit.title).", [Act("open_url", ["url": link])])
+            }
+        }
+
         // research: "check the requirements and application process for the Blue Ocean competition", "open blueocean.org and check the deadline"
-        if has(toks, ["requirement", "application", "apply", "deadline", "eligib", "rules", "research", "look", "talab", "muddat", "требован", "срок", "подать"]) && has(toks, ["check", "find", "research", "look", "what", "tell", "open", "search", "tekshir", "top", "проверь", "найди", "узнай"]) && toks.count >= 4 && !has(toks, ["task", "vazifa", "задач"]) {
+        if has(toks, ["requirement", "application", "apply", "deadline", "eligib", "rules", "research", "look", "talab", "muddat", "требован", "срок", "подать"]) && has(toks, ["check", "find", "research", "look", "what", "tell", "open", "search", "tekshir", "top", "проверь", "найди", "узнай"]) && toks.count >= 4 && !has(toks, ["task", "vazifa", "задач"])
+            && !has(toks, ["should", "next", "which", "recommend", "priorit", "kerak", "keyingi", "стоит", "следующ"]) {   // "what should I apply to next" is advice, not a lookup
             var topic = raw
             for w in ["check the", "check", "find out", "find", "look up", "research", "tell me", "what are", "what is", "the requirements and application process for", "requirements and application process for", "the requirements for", "requirements for", "application process for", "the application process for", "the deadline for", "deadline for", "deadlines for", "and check the requirements", "and check", "open", "website", "please", "the", "of", "for"] {
                 topic = topic.replacingOccurrences(of: "\\b" + NSRegularExpression.escapedPattern(for: w) + "\\b", with: " ", options: [.regularExpression, .caseInsensitive])

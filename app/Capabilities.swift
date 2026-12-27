@@ -657,6 +657,12 @@ extension Capabilities {
         }
         Executor.register("forget_alias", describe: { "Forget the phrase “\($0.s("phrase") ?? "")”" }) { a, _ in Aliases.remove(a.s("phrase") ?? "") ? nil : "(I don't know a phrase called “\(a.s("phrase") ?? "")”)" }
         Executor.register("remember_pref", describe: { "Remember: \($0.s("text") ?? "")" }) { a, _ in if let t = a.s("text"), !t.isEmpty { Preferences.add(t) }; return nil }
+        // what Jiyan learns about the user in conversation (interviews, people who inspire them): stored in profile.json "facts"
+        Executor.register("remember_fact", describe: { "Remember about you: \($0.s("text") ?? "")" }) { a, x in
+            guard let t = a.s("text")?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else { return nil }
+            if x.dry { print("DRY remember_fact [\(a.s("topic") ?? "about")] \(t)"); return nil }
+            ProfileFacts.add(t, topic: a.s("topic") ?? "about"); return nil
+        }
         Executor.register("teach", describe: { "Learn the phrase “\($0.s("phrase") ?? "")”" }) { _, _ in nil }   // handled by the Agent (it shows what will be stored)
         Executor.register("do", describe: { "Do: \($0.s("goal") ?? "")" }) { _, _ in nil }                      // handled by the Agent (step-by-step loop)
     }

@@ -48,3 +48,39 @@ func dataDir() -> URL {
     if let p = ProcessInfo.processInfo.environment["JIYAN_DATA"] { return URL(fileURLWithPath: p) }
     return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Jiyan")
 }
+
+/// What Jiyan learns about the user in conversation, kept in profile.json "facts" so every request sees it.
+enum ProfileFacts {
+    static func add(_ text: String, topic: String) {
+        let url = dataDir().appendingPathComponent("profile.json")
+        var p = loadProfile()
+        var facts = p["facts"] as? [[String: String]] ?? []
+        if facts.contains(where: { $0["text"]?.lowercased() == text.lowercased() }) { return }
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
+        facts.append(["text": text, "topic": topic, "date": f.string(from: Date())])
+        p["facts"] = facts
+        if let d = try? JSONSerialization.data(withJSONObject: p, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: url, options: .atomic) }
+    }
+}
+
+/// The user's opportunity bank (competitions, olympiads, programs) in opportunities.json, imported from their sheet.
+/// Only sent to the brain when the request is about applications or opportunities, to keep other requests short.
+enum Opportunities {
+    static var url: URL { dataDir().appendingPathComponent("opportunities.json") }
+    static func load() -> [[String: String]] {
+        ((try? Data(contentsOf: url)).flatMap { try? JSONSerialization.jsonObject(with: $0) } as? [[String: Any]] ?? [])
+            .map { $0.compactMapValues { "\($0)" } }
+    }
+    static let topicWords = ["opportunit", "competition", "olympiad", "program", "summer", "apply", "applica", "deadline", "research", "camp",
+                             "fellowship", "internship", "contest", "hackathon", "scholar", "inspire", "inspiring", "activit", "should i", "what next", "interview",
+                             "tanlov", "olimpiada", "dastur", "ariza", "конкурс", "олимпиад", "программ", "заявк"]
+    static func relevant(_ text: String) -> Bool { let t = text.lowercased(); return topicWords.contains { t.contains($0) } }
+    /// One line per opportunity that is still worth pursuing (completed ones are left out).
+    static func summary(limit: Int = 140) -> String {
+        load().filter { !($0["status"] ?? "").uppercased().contains("COMPLETED") }
+            .prefix(limit)
+            .map { o in [o["name"], o["priority"].map { "P:\($0)" }, o["window"], o["status"], o["international"].map { "intl:\($0)" }, o["link"]]
+                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " | ") }
+            .joined(separator: "\n")
+    }
+}
