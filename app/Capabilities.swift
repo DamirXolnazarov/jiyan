@@ -5,7 +5,14 @@ import UserNotifications
 /// Actions that touch other apps: keyboard, Accessibility, browsers, Telegram, files, reminders, saved skills.
 /// Every one is registered in the Executor allowlist; nothing here runs unless the Agent asks for it by name.
 enum Capabilities {
-    static var lastExternal: NSRunningApplication?
+    /// Written on the main thread when the user switches apps and read from agent threads, so access is locked
+    /// (an unlocked read during a write freed the object and crashed Jiyan in focusTarget).
+    private static var _lastExternal: NSRunningApplication?
+    private static let externalLock = NSLock()
+    static var lastExternal: NSRunningApplication? {
+        get { externalLock.lock(); defer { externalLock.unlock() }; return _lastExternal }
+        set { externalLock.lock(); _lastExternal = newValue; externalLock.unlock() }
+    }
     static var tracker: Tracker?                     // set by the app so actions can read your list
     static var onAlarm: ((String) -> Void)?
     static var lastFound: [String] = []   // results of the last file search, for "open number 2"
@@ -40,7 +47,9 @@ enum Capabilities {
     }
     /// Gives focus back to the app the user was in before Jiyan opened (keystrokes go to the frontmost app).
     static func focusTarget() {
-        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Bundle.main.bundleIdentifier { lastExternal?.activate() }
+        // AppKit activation belongs on the main thread; agent loops call this from background queues.
+        let activate = { if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Bundle.main.bundleIdentifier { lastExternal?.activate() } }
+        if Thread.isMainThread { activate() } else { DispatchQueue.main.sync(execute: activate) }
         Thread.sleep(forTimeInterval: 0.35)
     }
     static var trusted: Bool { AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }

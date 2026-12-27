@@ -249,7 +249,30 @@ final class UIHost: NSObject, WKScriptMessageHandler {
 
     static let yesWords: Set<String> = ["yes", "yes send it", "send it", "send", "yes send", "confirm", "yes confirm", "do it", "yes do it", "go ahead", "yes go ahead", "yep", "yeah", "yeah send it", "sure", "ok send it", "okay send it", "yes please", "ok do it", "okay do it", "ha", "ha yubor", "yubor", "xa", "da", "да", "да отправь", "отправь", "давай", "подтверждаю"]
     static let noWords: Set<String> = ["no", "nope", "cancel", "don't", "dont", "don't send it", "do not send it", "no don't", "stop", "never mind", "nevermind", "yo'q", "yoq", "нет", "отмена", "не надо"]
-    var awaiting: (id: String, at: Date)?
+    // Any short answer counts, not only the exact phrases above: "I confirm", "sure, show it", "okay go", "no wait".
+    // The answer must START with a yes word ("I confirm", "sure, show it", "okay go"), so a short new command
+    // like "go to YouTube" never approves the card by accident. Verbs count only as "go ahead", "send it", "show it".
+    static let yesTokens: Set<String> = ["yes", "yeah", "yep", "yup", "sure", "confirm", "confirmed", "ok", "okay", "alright", "approve", "approved", "proceed", "correct", "absolutely", "definitely",
+                                         "ha", "xa", "mayli", "albatta", "tasdiqlayman", "da", "да", "давай", "подтверждаю", "конечно", "ага", "угу"]
+    static let yesVerbs: Set<String> = ["go", "send", "show", "do", "yubor", "ko'rsat", "отправь", "покажи"]
+    static let verbTails: Set<String> = ["ahead", "it", "on", "that", "this", "them", "please", "now"]
+    static let fillers: Set<String> = ["i", "please", "um", "uh", "so", "well", "and", "jiyan"]
+    static let noTokens: Set<String> = ["no", "nope", "nah", "cancel", "don't", "dont", "not", "stop", "never", "wait", "yo'q", "yoq", "kerakmas", "нет", "не", "отмена", "стоп"]
+    enum Answer { case yes, no, unclear, command }
+    /// Reads a spoken reply to a confirmation card. Long sentences are new commands, not answers.
+    static func answer(_ t: String) -> Answer {
+        let all = t.split(separator: " ").map(String.init)
+        if all.isEmpty { return .unclear }
+        if all.count > 6 { return .command }
+        if noWords.contains(t) || all.contains(where: noTokens.contains) { return .no }
+        if yesWords.contains(t) { return .yes }
+        let words = Array(all.drop(while: fillers.contains))
+        guard let first = words.first else { return .unclear }
+        if yesTokens.contains(first) { return .yes }
+        if yesVerbs.contains(first), words.dropFirst().allSatisfy(verbTails.contains) { return .yes }
+        return words.count <= 2 ? .unclear : .command
+    }
+    var awaiting: (id: String, at: Date, retried: Bool)?
 
     func ask(_ text: String) {
         idleHide?.cancel()
@@ -257,13 +280,21 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         if let a = awaiting {
             awaiting = nil
             let t = Router.norm(Agent.stripWake(text)).trimmingCharacters(in: .whitespaces)
+            let ans = Date().timeIntervalSince(a.at) < 60 ? Self.answer(t) : .command
+            if ans == .unclear && !a.retried {   // keep the card up and ask once more instead of dropping the request
+                jlog("unclear answer: \(t)"); awaiting = (a.id, Date(), true)
+                if !speaker.speak("Sorry, yes or no?", onStart: {}, done: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.listen() } }) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.listen() }
+                }
+                return
+            }
             js("hideConfirm()"); islandHeight = 128; if mode == .island { window.setFrame(islandFrame, display: true) }
-            if Date().timeIntervalSince(a.at) < 60, Self.yesWords.contains(t) {
+            if ans == .yes {
                 jlog("approved by voice: \(t)"); busy = true; js("jiyan.setState('thinking')")
                 agent.confirm(a.id) { [weak self] r in self?.deliver(r) }; return
             }
             agent.cancelPending()
-            if Self.noWords.contains(t) { deliver(Reply("Cancelled.", spoken: "Okay, I won't.")); return }
+            if ans != .command { deliver(Reply("Cancelled.", spoken: "Okay, I won't.")); return }
         }
         busy = true; js("jiyan.setState('thinking')")
         let t0 = Date(); jlog("user: \(text)")
@@ -280,7 +311,7 @@ final class UIHost: NSObject, WKScriptMessageHandler {
         if let p = r.pending {
             showConfirm(p); busy = false
             guard Settings.shared.d.voiceApproval, p.voiceOK else { return }
-            awaiting = (p.id, Date()); conversation = true   // listen for "yes" / "no"
+            awaiting = (p.id, Date(), false); conversation = true   // listen for "yes" / "no"
             let q = r.spoken.isEmpty ? "Should I go ahead?" : r.spoken
             if !speaker.speak(q, onStart: {}, done: { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in self?.listen() } }) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.listen() }

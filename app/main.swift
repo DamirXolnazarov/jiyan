@@ -144,6 +144,8 @@ if let mode = arg(1), mode.hasPrefix("--"), let a2 = arg(2) {
         if a2 == "sync" { print(Outreach.sync() ?? "Mail not readable") }
         if a2 == "next" { print(Outreach.nextContacts(5).map { $0["email"] ?? "" }) }
         exit(0)
+    case "--answer":   // --answer "i confirm": how a spoken reply to a confirmation card is read
+        print(UIHost.answer(Router.norm(a2))); exit(0)
     case "--exact":   // exact-phrase commands only
         let r = ExactCommands.match(a2)
         print(r.map { "EXACT: " + ($0.acts.first.map { "\($0.type) \($0.args)" } ?? ($0.special ?? "")) } ?? "EXACT: none"); exit(0)
